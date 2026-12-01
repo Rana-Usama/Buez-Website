@@ -15,8 +15,11 @@ import ShareTasksPhoneImage from "../../assets/shareTasksPhone.png";
 import ProfileRankingPhoneImage from "../../assets/profileRankingPhone.png";
 import MultiLanguagePhoneImage from "../../assets/multiLanguagePhone.png";
 import ThemePhoneImage from "../../assets/themePhone.png";
+import ChristmasGiftIcon from "../../assets/christmas/giftFlat.svg";
+import ChristmasPhoneImage from "../../assets/christmas/featurePhone.png";
 
 const featureDefs = [
+  { key: "christmas", icon: ChristmasGiftIcon, image: ChristmasPhoneImage, festive: true },
   { key: "founder", icon: FounderBadgeIcon, image: FounderPhoneImage },
   { key: "location", icon: LocationTaskIcon, image: LocationPhoneImage },
   { key: "share", icon: ShareTasksIcon, image: ShareTasksPhoneImage },
@@ -35,6 +38,7 @@ const OurFeatures = () => {
     tooltip: t(`features.items.${def.key}.tooltip`),
     icon: def.icon,
     image: def.image,
+    festive: "festive" in def && def.festive,
   }));
 
   const renderIcon = (feature: (typeof features)[number], size: number) => (
@@ -127,7 +131,9 @@ const OurFeatures = () => {
                   padding: isActive ? { xs: "16px", md: "0 14px" } : "0 14px",
                   mb: isLast ? 0 : isActive ? "40px" : { xs: "20px", md: "60px" },
                   background: isActive
-                    ? "linear-gradient(90deg, rgba(37,50,117,0.3), rgba(69,94,219,0.3))"
+                    ? feature.festive
+                      ? "linear-gradient(90deg, rgba(200,40,60,0.35), rgba(135,153,242,0.35))"
+                      : "linear-gradient(90deg, rgba(37,50,117,0.3), rgba(69,94,219,0.3))"
                     : "transparent",
                   opacity: isActive ? 1 : 0.4,
                   transition: "all 0.3s ease",
@@ -147,7 +153,7 @@ const OurFeatures = () => {
                     transition: "all 0.3s ease",
                   }}
                 >
-                  {renderIcon(feature, feature.iconSize ?? 24)}
+                  {renderIcon(feature, 24)}
                 </Box>
 
                 <Box>

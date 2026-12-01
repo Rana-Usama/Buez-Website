@@ -1,5 +1,6 @@
 // Components
 import { Routes, Route } from "react-router-dom";
+import PromoBar from "./components/promoBar/PromoBar.component";
 import Header from "./components/header/Header.component";
 import HeroSection from "./components/heroSection/HeroSection.component";
 import WhatIsBuez from "./components/whatIsBuez/WhatIsBuez.component";
@@ -21,6 +22,7 @@ function App() {
   return (
     <>
       <ScrollToTop />
+      <PromoBar />
       <Header />
       <Routes>
         <Route

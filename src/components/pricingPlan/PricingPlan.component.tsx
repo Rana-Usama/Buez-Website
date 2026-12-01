@@ -2,7 +2,6 @@ import React, { useState } from "react";
 // MUI Imports
 import { Box, Typography, ClickAwayListener } from "@mui/material";
 import WorkspacePremiumIcon from "@mui/icons-material/WorkspacePremium";
-import DarkModeIcon from "@mui/icons-material/DarkMode";
 import CreditCardIcon from "@mui/icons-material/CreditCard";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
@@ -17,6 +16,15 @@ import FlagCHF from "../../assets/flag-chf.svg";
 import FlagUSD from "../../assets/flag-usd.svg";
 import FlagEUR from "../../assets/flag-eur.svg";
 import ArrowDownIcon from "../../assets/arrow-down.svg";
+// Christmas campaign assets
+import PricingSkyImage from "../../assets/christmas/pricingSky.png";
+import SnowmanImage from "../../assets/christmas/pricingSnowman.png";
+import ChristmasTreeImage from "../../assets/christmas/pricingTree.png";
+import TreeIcon from "../../assets/christmas/christmasTree.svg";
+// Shared
+import Snowfall from "../../shared/Snowfall";
+
+const GOLD = "#E8B84A";
 
 const PricingPlan = () => {
   const { t } = useTranslation();
@@ -25,10 +33,12 @@ const PricingPlan = () => {
   const [currency, setCurrency] = useState("CHF");
   const [isOpen, setIsOpen] = useState(false);
 
+  // christmasFirst / christmasAfter: Christmas Yearly first-year and renewal
+  // prices. TODO: USD/EUR are placeholders mirroring CHF until confirmed.
   const pricingData: any = {
-    CHF: { type: "CHF", intro: "3.90", monthly: "7.90", symbol: "CHF" },
-    USD: { type: "USD", intro: "4.90", monthly: "9.50", symbol: "$" },
-    EUR: { type: "EUR", intro: "4.40", monthly: "8.90", symbol: "€" },
+    CHF: { type: "CHF", intro: "3.90", monthly: "7.90", christmasFirst: "59", christmasAfter: "79", symbol: "CHF" },
+    USD: { type: "USD", intro: "4.90", monthly: "9.50", christmasFirst: "59", christmasAfter: "79", symbol: "$" },
+    EUR: { type: "EUR", intro: "4.40", monthly: "8.90", christmasFirst: "59", christmasAfter: "79", symbol: "€" },
   };
 
   const currencies = [
@@ -54,9 +64,11 @@ const PricingPlan = () => {
   const HeaderBadge = ({
     icon,
     label,
+    festive = false,
   }: {
     icon: React.ReactNode;
     label: string;
+    festive?: boolean;
   }) => (
     <Box
       sx={{
@@ -66,8 +78,8 @@ const PricingPlan = () => {
         height: "22px",
         px: "10px",
         borderRadius: "11px",
-        background: "rgba(69,87,176,0.3)",
-        border: "1px solid rgba(69,87,176,0.2)",
+        background: festive ? "rgba(200,40,60,0.25)" : "rgba(69,87,176,0.3)",
+        border: festive ? "1px solid rgba(200,40,60,0.6)" : "1px solid rgba(69,87,176,0.2)",
         flexShrink: 0,
       }}
     >
@@ -86,7 +98,7 @@ const PricingPlan = () => {
     </Box>
   );
 
-  const PricePill = ({ label }: { label: string }) => (
+  const PricePill = ({ label, gold = false }: { label: string; gold?: boolean }) => (
     <Box
       sx={{
         display: "inline-flex",
@@ -94,12 +106,12 @@ const PricingPlan = () => {
         height: "22px",
         px: "12px",
         borderRadius: "11px",
-        background: "rgba(69,87,176,0.2)",
-        border: "1px solid rgba(69,87,176,0.2)",
+        background: gold ? "rgba(232,184,74,0.2)" : "rgba(69,87,176,0.2)",
+        border: gold ? "1px solid rgba(232,184,74,0.6)" : "1px solid rgba(69,87,176,0.2)",
       }}
     >
       <Typography
-        sx={{ color: "#ffffff", fontSize: "11px", whiteSpace: "nowrap" }}
+        sx={{ color: gold ? GOLD : "#ffffff", fontSize: "11px", whiteSpace: "nowrap" }}
       >
         {label}
       </Typography>
@@ -116,6 +128,79 @@ const PricingPlan = () => {
       }}
     />
   );
+
+  // "First period → after" price strip shared by Christmas Yearly and Standard.
+  const PriceTransition = ({
+    fromLabel,
+    fromPrice,
+    toLabel,
+    toPrice,
+    unit,
+  }: {
+    fromLabel: string;
+    fromPrice: string;
+    toLabel: string;
+    toPrice: string;
+    unit: string;
+  }) => {
+    const Cell = ({ label, price, highlight }: { label: string; price: string; highlight?: boolean }) => (
+      <Box
+        sx={{
+          flex: 1,
+          background: highlight ? "rgba(69,87,176,0.2)" : "rgba(255,255,255,0.05)",
+          padding: "12px 0 14px",
+          textAlign: "center",
+        }}
+      >
+        <Typography sx={{ color: "rgba(255,255,255,0.6)", fontSize: "12px" }}>
+          {label}
+        </Typography>
+        <Typography sx={{ color: "#ffffff", fontSize: "14px", fontWeight: 600, mt: "4px" }}>
+          {symbol} {price}{" "}
+          <Box
+            component="span"
+            sx={{ color: "rgba(255,255,255,0.6)", fontSize: "10px", fontWeight: 400 }}
+          >
+            {unit}
+          </Box>
+        </Typography>
+      </Box>
+    );
+    return (
+      <Box
+        sx={{
+          position: "relative",
+          display: "flex",
+          width: "100%",
+          mt: "24px",
+          borderRadius: "8px",
+          overflow: "hidden",
+          border: "1px solid rgba(255,255,255,0.05)",
+        }}
+      >
+        <Cell label={fromLabel} price={fromPrice} highlight />
+        <Cell label={toLabel} price={toPrice} />
+        <Box
+          sx={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            width: "24px",
+            height: "24px",
+            borderRadius: "50%",
+            background: "rgba(255,255,255,0.1)",
+            backdropFilter: "blur(6px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <ArrowForwardIcon sx={{ fontSize: "12px", color: "#ffffff" }} />
+        </Box>
+      </Box>
+    );
+  };
 
   const FeatureList = ({ features }: { features: string[] }) => (
     <>
@@ -194,6 +279,62 @@ const PricingPlan = () => {
         },
       }}
     >
+      {/* Christmas backdrop: snowbanks along the bottom, snowmen + tree in the
+          lower corners (wide screens only — they'd sit behind the cards
+          otherwise), and falling snow over everything except the cards. */}
+      <Box
+        aria-hidden
+        sx={{
+          position: "absolute",
+          inset: 0,
+          overflow: "hidden",
+          pointerEvents: "none",
+        }}
+      >
+        <Box
+          sx={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: { xs: "320px", md: "652px" },
+            backgroundImage: `url("${PricingSkyImage}")`,
+            backgroundRepeat: "no-repeat",
+            backgroundPosition: "center bottom",
+            backgroundSize: { xs: "auto 100%", md: "max(100%, 1440px) auto" },
+          }}
+        />
+        <Box
+          component="img"
+          src={SnowmanImage}
+          alt=""
+          sx={{
+            display: "none",
+            "@media (min-width: 1360px)": { display: "block" },
+            position: "absolute",
+            left: "-186px",
+            bottom: "18px",
+            width: "400px",
+            height: "auto",
+          }}
+        />
+        <Box
+          component="img"
+          src={ChristmasTreeImage}
+          alt=""
+          sx={{
+            display: "none",
+            "@media (min-width: 1360px)": { display: "block" },
+            position: "absolute",
+            right: "-212px",
+            bottom: 0,
+            width: "446px",
+            height: "auto",
+          }}
+        />
+        <Snowfall seed={23} />
+      </Box>
+
       <Typography
         component="h2"
         sx={{
@@ -365,9 +506,11 @@ const PricingPlan = () => {
           justifyContent: "center",
           alignItems: "center",
           gap: { xs: "24px", md: 0 },
+          position: "relative",
+          zIndex: 1,
         }}
       >
-        {/* Card 1 — BUEZ PLUS (Founder phase) */}
+        {/* Card 1 — Founder Phase */}
         <Box sx={sideCardSx}>
           <Box
             sx={{
@@ -494,7 +637,7 @@ const PricingPlan = () => {
                 </Typography>
               </Box>
               <Box sx={{ ml: "auto", position: "relative" }}>
-                <PricePill label={t("pricing.plus.spotsLeft", { remaining })} />
+                <PricePill gold label={t("pricing.plus.spotsLeft", { remaining })} />
               </Box>
             </Box>
             <Box
@@ -515,7 +658,7 @@ const PricingPlan = () => {
                   width: `${percentFilled}%`,
                   height: "6px",
                   borderRadius: "3px",
-                  background: "#4557B0",
+                  background: GOLD,
                 }}
               />
             </Box>
@@ -539,7 +682,7 @@ const PricingPlan = () => {
           </Typography>
         </Box>
 
-        {/* Card 2 — Introductory price (Early-bird) */}
+        {/* Card 2 — Christmas Yearly (campaign, highlighted) */}
         <Box
           sx={{
             width: { xs: "100%", md: "372px" },
@@ -563,6 +706,7 @@ const PricingPlan = () => {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
+              gap: "8px",
             }}
           >
             <Typography
@@ -573,13 +717,12 @@ const PricingPlan = () => {
                 whiteSpace: "nowrap",
               }}
             >
-              {t("pricing.intro.name")}
+              {t("pricing.christmas.name")}
             </Typography>
             <HeaderBadge
-              icon={
-                <DarkModeIcon sx={{ fontSize: "11px", color: "#ffffff" }} />
-              }
-              label={t("pricing.intro.badge")}
+              festive
+              icon={<Box component="img" src={TreeIcon} alt="" sx={{ width: "12px" }} />}
+              label={t("pricing.christmas.badge")}
             />
           </Box>
           <Typography
@@ -589,116 +732,34 @@ const PricingPlan = () => {
               mt: "6px",
             }}
           >
-            {t("pricing.intro.subtitle")}
+            {t("pricing.christmas.subtitle")}
           </Typography>
 
           <Box sx={{ display: "flex", alignItems: "baseline", gap: "8px", mt: "24px" }}>
             <Typography
               sx={{ color: "#ffffff", fontSize: "36px", fontWeight: 600, lineHeight: 1 }}
             >
-              {symbol} {currentPricing.intro}
+              {symbol} {currentPricing.christmasFirst}
             </Typography>
             <Typography
               sx={{ color: "rgba(255,255,255,0.6)", fontSize: "14px" }}
             >
-              {t("pricing.perMonth")}
+              {t("pricing.perYear")}
             </Typography>
           </Box>
           <Box sx={{ mt: "12px" }}>
-            <PricePill label={t("pricing.intro.priceBadge")} />
+            <PricePill gold label={t("pricing.christmas.priceBadge")} />
           </Box>
 
           <Divider />
 
-          {/* Price transition widget */}
-          <Box
-            sx={{
-              position: "relative",
-              display: "flex",
-              width: "100%",
-              mt: "24px",
-              borderRadius: "8px",
-              overflow: "hidden",
-              border: "1px solid rgba(255,255,255,0.05)",
-            }}
-          >
-            <Box
-              sx={{
-                flex: 1,
-                background: "rgba(69,87,176,0.2)",
-                padding: "12px 0 14px",
-                textAlign: "center",
-              }}
-            >
-              <Typography
-                sx={{ color: "rgba(255,255,255,0.6)", fontSize: "12px" }}
-              >
-                {t("pricing.intro.firstMonths")}
-              </Typography>
-              <Typography
-                sx={{ color: "#ffffff", fontSize: "14px", fontWeight: 600, mt: "4px" }}
-              >
-                {symbol} {currentPricing.intro}{" "}
-                <Box
-                  component="span"
-                  sx={{
-                    color: "rgba(255,255,255,0.6)",
-                    fontSize: "10px",
-                    fontWeight: 400,
-                  }}
-                >
-                  {t("pricing.perMonth")}
-                </Box>
-              </Typography>
-            </Box>
-            <Box
-              sx={{
-                flex: 1,
-                background: "rgba(255,255,255,0.05)",
-                padding: "12px 0 14px",
-                textAlign: "center",
-              }}
-            >
-              <Typography
-                sx={{ color: "rgba(255,255,255,0.6)", fontSize: "12px" }}
-              >
-                {t("pricing.intro.afterMonths")}
-              </Typography>
-              <Typography
-                sx={{ color: "#ffffff", fontSize: "14px", fontWeight: 600, mt: "4px" }}
-              >
-                {symbol} {currentPricing.monthly}{" "}
-                <Box
-                  component="span"
-                  sx={{
-                    color: "rgba(255,255,255,0.6)",
-                    fontSize: "10px",
-                    fontWeight: 400,
-                  }}
-                >
-                  {t("pricing.perMonth")}
-                </Box>
-              </Typography>
-            </Box>
-            <Box
-              sx={{
-                position: "absolute",
-                top: "50%",
-                left: "50%",
-                transform: "translate(-50%, -50%)",
-                width: "24px",
-                height: "24px",
-                borderRadius: "50%",
-                background: "rgba(255,255,255,0.1)",
-                backdropFilter: "blur(6px)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <ArrowForwardIcon sx={{ fontSize: "12px", color: "#ffffff" }} />
-            </Box>
-          </Box>
+          <PriceTransition
+            fromLabel={t("pricing.christmas.firstYear")}
+            fromPrice={currentPricing.christmasFirst}
+            toLabel={t("pricing.christmas.afterYear")}
+            toPrice={currentPricing.christmasAfter}
+            unit={t("pricing.perYear")}
+          />
 
           <FeatureList features={baseFeatures} />
 
@@ -714,7 +775,7 @@ const PricingPlan = () => {
             <Box component="span" sx={{ color: "#ffffff", fontWeight: 600 }}>
               {t("pricing.noteLabel")}
             </Box>{" "}
-            {t("pricing.intro.footNote")}
+            {t("pricing.christmas.footNote")}
           </Typography>
         </Box>
 
@@ -753,7 +814,7 @@ const PricingPlan = () => {
             <Typography
               sx={{ color: "#ffffff", fontSize: "36px", fontWeight: 600, lineHeight: 1 }}
             >
-              {symbol} {currentPricing.monthly}
+              {symbol} {currentPricing.intro}
             </Typography>
             <Typography
               sx={{ color: "rgba(255,255,255,0.6)", fontSize: "14px" }}
@@ -762,10 +823,18 @@ const PricingPlan = () => {
             </Typography>
           </Box>
           <Box sx={{ mt: "12px" }}>
-            <PricePill label={t("pricing.standard.priceBadge")} />
+            <PricePill gold label={t("pricing.standard.priceBadge")} />
           </Box>
 
           <Divider />
+
+          <PriceTransition
+            fromLabel={t("pricing.standard.firstMonths")}
+            fromPrice={currentPricing.intro}
+            toLabel={t("pricing.standard.afterMonths")}
+            toPrice={currentPricing.monthly}
+            unit={t("pricing.perMonth")}
+          />
 
           <FeatureList features={standardFeatures} />
 

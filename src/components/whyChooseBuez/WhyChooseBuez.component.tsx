@@ -3,11 +3,11 @@ import React from "react";
 import { Box, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 // Icons
-import AwardIcon from "../../assets/award.svg";
+import AwardIcon from "../../assets/christmas/cupIcon.svg";
 import CommunityIcon from "../../assets/community.svg";
 import CommunicationIcon from "../../assets/directCommunication.svg";
-import FastAndEasyIcon from "../../assets/fastAndEasy.svg";
-import FreeToStartIcon from "../../assets/freeToStart.svg";
+import FastAndEasyIcon from "../../assets/christmas/snowIcon.svg";
+import FreeToStartIcon from "../../assets/christmas/founderGiftIcon.svg";
 import SafeAndReliableIcon from "../../assets/safeAndReliable.svg";
 import PersonalizedExperienceIcon from "../../assets/personalizedExperience.svg";
 import NearbyTasksIcon from "../../assets/nearbyTasks.svg";

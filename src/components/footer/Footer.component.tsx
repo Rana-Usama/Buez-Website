@@ -11,6 +11,10 @@ import TwitterIcon from "../../assets/twitter.svg";
 import YoutubeIcon from "../../assets/youtube.svg";
 import SendEmailIcon from "../../assets/sendEmail.svg";
 import CopyRightIcon from "../../assets/copyright.svg";
+import SnowRidge from "../../assets/christmas/snowRidge.svg";
+import FooterWave from "../../assets/christmas/footerWave.svg";
+// Shared
+import Snowfall from "../../shared/Snowfall";
 
 const Footer = () => {
   const { t } = useTranslation();
@@ -53,16 +57,27 @@ const Footer = () => {
     <Box
       component="footer"
       sx={{
-        background: "#090D1D",
-        pt: { xs: "70px", md: "84px" },
+        position: "relative",
+        overflow: "hidden",
+        // Layers, top to bottom: snow ridge along the edge, the navy footer
+        // body with its curved top (Figma "Intersect"), and the page colour
+        // showing above the curve. Both SVGs stretch horizontally only, so the
+        // curve keeps its height at any width.
+        // URLs must be quoted: Vite inlines small SVGs as data: URIs that
+        // contain quotes/spaces and break an unquoted url().
+        background: `url("${SnowRidge}") center top / max(100%, 1200px) 114px no-repeat, url("${FooterWave}") center top / max(100%, 1200px) 498px no-repeat, linear-gradient(#020617 0 100px, #1A2358 100px)`,
+        pt: { xs: "120px", md: "140px" },
         pb: { xs: "56px", md: "52px" },
         px: { xs: "20px", md: "40px" },
       }}
     >
+      <Snowfall seed={37} density={0.35} color="#F6FBFF" />
       <Box
         sx={{
           maxWidth: "1428px",
           margin: "0 auto",
+          position: "relative",
+          zIndex: 1,
         }}
       >
         {/* Main Footer Content */}

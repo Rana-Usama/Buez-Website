@@ -5,7 +5,7 @@ import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import { useTranslation } from "react-i18next";
 // Assets
-import Step1Image from "../../assets/stepPhone1.png";
+import Step1Image from "../../assets/christmas/stepPhone1.png";
 import Step2Image from "../../assets/stepPhone2.png";
 import Step3Image from "../../assets/stepPhone3.png";
 import Step4Image from "../../assets/stepPhone4.png";
@@ -158,14 +158,14 @@ const HowBuezWorks = () => {
               <Box
                 sx={{
                   display: "inline-block",
-                  background: "rgba(255,255,255,0.05)",
-                  border: "1px solid rgba(255,255,255,0.1)",
+                  background: "rgba(232,184,74,0.12)",
+                  border: "1px solid rgba(232,184,74,0.6)",
                   borderRadius: "999px",
                   padding: "6px 16px",
                   mb: "20px",
                 }}
               >
-                <Typography sx={{ color: "#cbd5e1", fontSize: "13px" }}>
+                <Typography sx={{ color: "#E8B84A", fontSize: "13px" }}>
                   {t("howItWorks.stepLabel", { number: activeStep + 1 })}
                 </Typography>
               </Box>
@@ -320,8 +320,7 @@ const HowBuezWorks = () => {
                     alignItems: "center",
                     justifyContent: "center",
                     flexShrink: 0,
-                    background:
-                      "linear-gradient(180deg, #253275, #455EDB)",
+                    background: "#E8B84A",
                   }}
                 >
                   <Typography

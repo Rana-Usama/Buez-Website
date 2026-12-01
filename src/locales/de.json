@@ -8,6 +8,11 @@
     "explore": "ENTDECKEN",
     "downloadApp": "App herunterladen"
   },
+  "promo": {
+    "label": "BUEZ CHRISTMAS • 20DEC - 20JAN",
+    "text": "Christmas Yearly, your first year for <b>CHF 59</b> <s>CHF 79</s>",
+    "cta": "Get the deal"
+  },
   "cta": {
     "getBetaVersion": "Beta-Version holen"
   },
@@ -18,23 +23,29 @@
     "googlePlay": "Google Play"
   },
   "hero": {
-    "earlyAccess": "FRÜHZUGANG",
-    "titleLine1Prefix": "Die ersten",
-    "titleLine1Highlight": "100",
-    "titleLine1Suffix": "Nutzer erhalten",
-    "titleLine2": "2 Monate gratis",
-    "titleLine3": "Premium-Abo",
-    "founderBadge": "+Exklusives Gründer-Abzeichen",
-    "description": "Gehöre zu den ersten 100 Nutzern, die BUEZ erleben, und werde mit 2 Monaten Premium-Zugang und einem Gründer-Abzeichen belohnt.",
-    "pill1": "Premium-Zugang",
-    "pill2": "Gründer-Abzeichen",
-    "pill3": "Early-Access-Start",
-    "slotsRemaining": "Verbleibende Plätze",
-    "slotsCount": "{{remaining}} Plätze übrig"
+    "title": "Help is the best gift this <gold>Christmas</gold>",
+    "description": "Find neighbours to help with the tree, the lights, the gifts and the party clean-up, or even by helping others nearby. Join BUEZ this Christmas and get your first year premium for less.",
+    "pill1": "Holiday help nearby",
+    "pill2": "Christmas yearly deal",
+    "pill3": "Founder badge, while spots last",
+    "cta": "Get the Christmas deal",
+    "phoneAlt": "BUEZ app home screen with the Christmas deal",
+    "founderBadgeAlt": "BUEZ Founder badge",
+    "card": {
+      "title": "Christmas Yearly",
+      "price": "CHF 59",
+      "period": "this year",
+      "ends": "Ends 20 Jan"
+    },
+    "request": {
+      "title": "Tree transport",
+      "meta": "California • 20km"
+    }
   },
   "whatIs": {
     "title": "Was ist BUEZ?",
-    "description": "BUEZ verbindet Menschen, die Hilfe bei alltäglichen Aufgaben brauchen, mit denen, die bereit sind zu helfen. Erstelle oder durchsuche Anfragen, chatte sicher und baue über Profile und Bewertungen Vertrauen auf. Mit einem einfachen Abo trittst du einer hilfsbereiten Community bei, in der es leicht und lohnend ist, sich gegenseitig zu helfen."
+    "description": "BUEZ is a community-driven platform that connects people who need help with everyday tasks to those willing to assist. Post or browse requests, chat securely, and build trust through profiles and reviews. With a simple subscription, you join a supportive network where help is always close.",
+    "note": "This Christmas, post your holiday tasks done and find help close to home."
   },
   "howItWorks": {
     "title": "So funktioniert BUEZ",
@@ -72,6 +83,11 @@
     "title": "Deine All-in-One-Service-Lösung",
     "subtitle": "Alles, was du brauchst, um vertrauenswürdige Dienstleister zu finden, Anfragen zu verwalten und Aufgaben zuverlässig zu erledigen.",
     "items": {
+      "christmas": {
+        "title": "Christmas Yearly deal",
+        "description": "Christmas Yearly, first year for CHF 59 until 20 Jan",
+        "tooltip": "Christmas Yearly deal, get your first year for CHF 59 valid until 20 Jan"
+      },
       "founder": {
         "title": "Gründer-Abzeichen",
         "description": "Exklusive Vorteile für frühe Mitglieder.",
@@ -106,11 +122,11 @@
   },
   "why": {
     "title": "Warum BUEZ wählen?",
-    "subtitle": "Erfahre, warum BUEZ der einfachste und vertrauenswürdigste Weg ist, um in deiner Community Hilfe zu erhalten und zu geben.",
+    "subtitle": "Discover why BUEZ is the easiest and most trusted way to give and get help in your community.",
     "items": {
       "rewarding": {
-        "title": "Lohnendes Erlebnis",
-        "description": "Verdiene Abzeichen und baue deinen Ruf auf, während du Aufgaben erledigst."
+        "title": "Achievements & Badges",
+        "description": "Complete tasks and gain recognition within BUEZ community."
       },
       "community": {
         "title": "Community-getriebene Plattform",
@@ -125,8 +141,8 @@
         "description": "Erstelle oder übernimm Aufgaben in Sekunden — ganz ohne komplizierte Schritte."
       },
       "free": {
-        "title": "Kostenlos starten",
-        "description": "Geniesse eine volle 14-tägige Gratis-Testphase mit Zugang zu allen Funktionen von BUEZ."
+        "title": "Join Founder Program",
+        "description": "Join the first 100 users and get 2 months of Premium + a Founder Badge."
       },
       "safe": {
         "title": "Sicher & zuverlässig",
@@ -144,7 +160,7 @@
   },
   "pricing": {
     "title": "Unser Preisplan",
-    "subtitle": "Starte 14 Tage gratis und bleibe danach mit vollem Zugang über unser einfaches Monatsabo verbunden.",
+    "subtitle": "Be one of our first 100 users and get 2 months of BUEZ Plus free and an exclusive Founder badge.",
     "included": "Inbegriffen",
     "noteLabel": "Hinweis:",
     "perMonth": "/Monat",
@@ -156,7 +172,7 @@
       "cancel": "Jederzeit kündbar"
     },
     "plus": {
-      "name": "BUEZ PLUS",
+      "name": "Founder Phase",
       "badge": "GRÜNDER-PHASE",
       "subtitle": "Gratis für die ersten 100 Nutzer",
       "priceBadge": "60 TAGE GRATIS",
@@ -165,21 +181,24 @@
       "spotsLeft": "{{remaining}} übrig",
       "footNote": "Nur für frühe Nutzer während des Starts verfügbar"
     },
-    "intro": {
-      "name": "Einführungspreis",
-      "badge": "EARLY-BIRD-PHASE",
-      "subtitle": "Early-Bird-Preis für deine ersten 3 Monate.",
-      "priceBadge": "Gültig für die ersten 3 Monate",
-      "firstMonths": "Erste 3 Monate",
-      "afterMonths": "Nach 3 Monaten",
-      "footNote": "Du wirst vor der Preisänderung benachrichtigt."
-    },
     "standard": {
       "name": "Standard-Abo",
       "badge": "STANDARD-ABO",
       "subtitle": "Voller BUEZ-Zugang",
       "priceBadge": "Monatlich abgerechnet",
-      "footNote": "Sichere Zahlung. Jederzeit kündbar"
+      "footNote": "Sichere Zahlung. Jederzeit kündbar",
+      "firstMonths": "First 3 months",
+      "afterMonths": "After 3 months"
+    },
+    "perYear": "/yearly",
+    "christmas": {
+      "name": "Christmas Yearly",
+      "badge": "CHRISTMAS DEAL",
+      "subtitle": "Christmas Yearly pricing for your first year.",
+      "priceBadge": "Valid Till 20 Jan",
+      "firstYear": "First year",
+      "afterYear": "After 1 year",
+      "footNote": "You'll be notified before the price changes."
     }
   },
   "explore": {
@@ -188,7 +207,7 @@
   },
   "download": {
     "badge": "Jetzt herunterladen",
-    "title": "Aufgaben smarter verwalten",
+    "title": "Get your home Christmas-ready",
     "description": "BUEZ ist jetzt offiziell für alle verfügbar. Organisiere Haushaltsaufgaben, verfolge den Fortschritt, arbeite mit Familienmitgliedern zusammen und bleibe produktiv — alles in einer leistungsstarken App."
   },
   "faq": {
@@ -197,11 +216,11 @@
     "items": {
       "what": {
         "question": "Was ist BUEZ?",
-        "answer": "BUEZ ist eine community-getriebene Plattform, die Menschen, die Hilfe bei alltäglichen Aufgaben brauchen, mit denen verbindet, die bereit sind zu helfen. Sie ist so gestaltet, dass Zusammenarbeit einfach, zugänglich und für alle lohnend ist."
+        "answer": "Start your year at home feeling hassle-free! Get 1 year of CHF 59, available from 20 December to 20 January. A special deal for your first year, and then your normal annual pricing applies."
       },
-      "trial": {
-        "question": "Wie funktioniert die Gratis-Testphase?",
-        "answer": "Du erhältst 14 Tage völlig kostenlosen Zugang zu allen BUEZ-Funktionen. Keine Kreditkarte erforderlich. Nach der Testphase kannst du auf unser Monatsabo upgraden, um den vollen Zugang weiterhin zu geniessen."
+      "founder": {
+        "question": "How do I claim the Founder Offer?",
+        "answer": "Download BUEZ and create your account while Founder spots are still available. The first 100 users get 2 months of BUEZ Plus free and an exclusive Founder badge."
       },
       "post": {
         "question": "Wie erstelle ich eine Anfrage?",

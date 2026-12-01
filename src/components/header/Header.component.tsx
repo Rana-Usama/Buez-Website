@@ -1,5 +1,5 @@
 // MUI Imports
-import { Box, AppBar, Toolbar, Typography, Link, IconButton, Drawer, List, ListItem, Menu, MenuItem } from "@mui/material";
+import { Box, AppBar, Toolbar, Typography, Link, IconButton, Drawer, List, ListItem, Menu, MenuItem, useMediaQuery, useTheme } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import LanguageIcon from "@mui/icons-material/Language";
@@ -11,6 +11,12 @@ import { useTranslation } from "react-i18next";
 import BuezLogo from "../../assets/buez.svg";
 // Shared Component
 import { GetBetaVersionButton } from "../../shared/GetBetaVersionButton";
+import { PROMO_BAR_HEIGHT } from "../promoBar/PromoBar.component";
+
+// Resting gap below the promo bar (Figma: bar 60px, header at y=90), and the
+// gap from the viewport top once the bar has scrolled away.
+const GAP_BELOW_PROMO = 30;
+const STUCK_TOP = 20;
 
 const languages = [
   { code: "en", label: "English", short: "EN" },
@@ -23,6 +29,21 @@ const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { t, i18n } = useTranslation();
+  const theme = useTheme();
+  const isMdUp = useMediaQuery(theme.breakpoints.up("md"));
+  const [scrollY, setScrollY] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => setScrollY(window.scrollY);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // The promo bar scrolls with the page; the header rides just below it and
+  // then sticks at STUCK_TOP once the bar is gone.
+  const promoHeight = isMdUp ? PROMO_BAR_HEIGHT.md : PROMO_BAR_HEIGHT.xs;
+  const headerTop = Math.max(STUCK_TOP, promoHeight + GAP_BELOW_PROMO - scrollY);
 
   const currentLang =
     languages.find((l) => l.code === i18n.resolvedLanguage) ?? languages[0];
@@ -94,7 +115,7 @@ const Header = () => {
       <Box
         sx={{
           position: "fixed",
-          top: "20px",
+          top: `${headerTop}px`,
           left: 0,
           right: 0,
           zIndex: 1100,

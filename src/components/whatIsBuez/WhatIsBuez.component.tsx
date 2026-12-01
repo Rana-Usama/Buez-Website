@@ -3,8 +3,9 @@ import React from "react";
 import { Box, Typography, Grid } from "@mui/material";
 import { useTranslation } from "react-i18next";
 // Assets
-import PhoneBackImage from "../../assets/whatIsBuezPhoneBack.png";
-import PhoneFrontImage from "../../assets/whatIsBuezPhoneFront.png";
+import PhoneBackImage from "../../assets/christmas/whatIsPhoneBack.png";
+import PhoneFrontImage from "../../assets/christmas/whatIsPhoneFront.png";
+import ChristmasTreeIcon from "../../assets/christmas/christmasTree.svg";
 
 const WhatIsBuez = () => {
   const { t } = useTranslation();
@@ -109,6 +110,29 @@ const WhatIsBuez = () => {
             >
               {t("whatIs.description")}
             </Typography>
+
+            <Box
+              sx={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "10px",
+                mt: "24px",
+                padding: "10px",
+                borderRadius: "8px",
+                background: "rgba(232,184,74,0.2)",
+                textAlign: "left",
+              }}
+            >
+              <Box
+                component="img"
+                src={ChristmasTreeIcon}
+                alt=""
+                sx={{ width: "18px", height: "18px", flexShrink: 0 }}
+              />
+              <Typography sx={{ color: "#E8B84A", fontSize: "14px" }}>
+                {t("whatIs.note")}
+              </Typography>
+            </Box>
           </Grid>
         </Grid>
       </Box>

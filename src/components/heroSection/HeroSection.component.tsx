@@ -1,30 +1,55 @@
 import React from "react";
 // MUI Imports
-import { Box, Typography, Grid } from "@mui/material";
-import { useTranslation } from "react-i18next";
-// Hooks
-import { useFounderStats } from "../../hooks/useFounderStats";
+import { Box, Typography, Grid, Button } from "@mui/material";
+import { Trans, useTranslation } from "react-i18next";
+// Shared
+import Snowfall from "../../shared/Snowfall";
+import { useScrollToSection } from "../../shared/useScrollToSection";
 // Assets
-import FounderImage from "../../assets/founder.svg";
-import ChecksIcon from "../../assets/checksIcon.svg";
-import ExclusiveIcon from "../../assets/exclusive.svg";
-import AppleStoreIcon from "../../assets/applestore.svg";
-import GooglePlayIcon from "../../assets/googleplay.svg";
-import TicketIcon from "../../assets/heroTicketIcon.svg";
-import HeroAvatar1 from "../../assets/heroAvatar1.jpeg";
-import HeroAvatar2 from "../../assets/heroAvatar2.jpeg";
-import HeroAvatar3 from "../../assets/heroAvatar3.jpeg";
-import HeroAvatar4 from "../../assets/heroAvatar4.jpeg";
+import HeroPhoneImage from "../../assets/christmas/heroPhone.png";
+import FounderBadgeImage from "../../assets/christmas/founderBadge3d.png";
+import GiftIcon from "../../assets/christmas/giftIcon.svg";
+import TreeIcon from "../../assets/christmas/treeIcon.svg";
 
-const heroAvatars = [HeroAvatar1, HeroAvatar2, HeroAvatar3, HeroAvatar4];
+const GOLD = "#E8B84A";
+const RED = "#C8283C";
+
+const pills = [
+  { key: "pill1", dot: "#1F8A5B" },
+  { key: "pill2", dot: RED },
+  { key: "pill3", dot: GOLD },
+];
+
+const floatingCardSx = {
+  position: "absolute",
+  display: { xs: "none", sm: "flex" },
+  alignItems: "center",
+  gap: "10px",
+  padding: "10px 12px",
+  borderRadius: "8px",
+  background: "rgba(27, 31, 58, 0.92)",
+  border: "1px solid rgba(255,255,255,0.08)",
+  boxShadow: "0 12px 32px rgba(0,0,0,0.35)",
+  backdropFilter: "blur(12px)",
+  textAlign: "left",
+  zIndex: 2,
+} as const;
+
+const iconTileSx = (tint: string) => ({
+  width: "30px",
+  height: "30px",
+  borderRadius: "6px",
+  background: tint,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  flexShrink: 0,
+});
 
 const HeroSection = () => {
   const { t } = useTranslation();
-  // Live Founder Phase stats — same Firestore doc the mobile app writes to.
-  const { filled, remaining, total, percentFilled } = useFounderStats();
-  // The avatars are illustrative; the bubble carries the real overflow count.
-  const extraFounders = Math.max(filled - heroAvatars.length, 0);
-  const badgePills = [t("hero.pill1"), t("hero.pill2"), t("hero.pill3")];
+  const scrollToSection = useScrollToSection();
+
   return (
     <Box
       sx={{
@@ -50,6 +75,8 @@ const HeroSection = () => {
         },
       }}
     >
+      <Snowfall seed={11} zIndex={0} />
+
       <Grid
         container
         alignItems="center"
@@ -69,22 +96,15 @@ const HeroSection = () => {
           <Box
             sx={{
               display: "inline-block",
-              background: "rgba(69,87,176,0.3)",
-              border: "1px solid rgba(255,255,255,0.05)",
-              borderRadius: "999px",
-              padding: "8px 13px",
-              mb: "25px",
+              background: "rgba(232,184,74,0.2)",
+              border: "1px solid rgba(232,184,74,0.4)",
+              borderRadius: "31px",
+              padding: "4px 12px",
+              mb: "24px",
             }}
           >
-            <Typography
-              sx={{
-                color: "#ffffff",
-                fontSize: "12px",
-                fontWeight: 600,
-                letterSpacing: "1px",
-              }}
-            >
-              {t("hero.earlyAccess")}
+            <Typography sx={{ color: GOLD, fontSize: "14px", fontWeight: 500 }}>
+              {t("promo.label")}
             </Typography>
           </Box>
 
@@ -92,54 +112,23 @@ const HeroSection = () => {
             component="h1"
             sx={{
               color: "#ffffff",
-              fontSize: { xs: "28px", md: "40px" },
-              fontWeight: 500,
-              lineHeight: 1.35,
+              fontSize: { xs: "38px", sm: "48px", md: "56px", lg: "64px" },
+              fontWeight: 600,
+              lineHeight: 1.25,
+              "& .gold": { color: GOLD },
             }}
           >
-            {t("hero.titleLine1Prefix")}{" "}
-            <Box component="span" sx={{ fontWeight: 700 }}>
-              {t("hero.titleLine1Highlight")}
-            </Box>{" "}
-            {t("hero.titleLine1Suffix")}
-            <br />
-            <Box component="span" sx={{ fontWeight: 700 }}>
-              {t("hero.titleLine2")}
-            </Box>
-            <br />
-            {t("hero.titleLine3")}
+            <Trans i18nKey="hero.title" components={{ gold: <span className="gold" /> }} />
           </Typography>
-
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: { xs: "center", md: "flex-start" },
-              gap: "10px",
-              mt: "18px",
-            }}
-          >
-            <Box
-              component="img"
-              src={ExclusiveIcon}
-              alt="Exclusive"
-              sx={{ width: "35px", height: "35px" }}
-            />
-            <Typography
-              sx={{ color: "#F4D740", fontSize: "18px", fontWeight: 600 }}
-            >
-              {t("hero.founderBadge")}
-            </Typography>
-          </Box>
 
           <Typography
             component="p"
             sx={{
-              color: "rgba(255, 255, 255, 0.4)",
-              fontSize: "16px",
-              lineHeight: 1.7,
-              mt: "24px",
-              maxWidth: "505px",
+              color: "rgba(255, 255, 255, 0.6)",
+              fontSize: { xs: "16px", md: "18px" },
+              lineHeight: 1.67,
+              mt: "16px",
+              maxWidth: "625px",
               mx: { xs: "auto", md: 0 },
             }}
           >
@@ -150,345 +139,130 @@ const HeroSection = () => {
             sx={{
               display: "flex",
               flexWrap: "wrap",
-              gap: { xs: "12px", md: "26px" },
-              mt: "20px",
+              gap: "16px 26px",
+              mt: "24px",
+              maxWidth: "500px",
               justifyContent: { xs: "center", md: "flex-start" },
+              mx: { xs: "auto", md: 0 },
             }}
           >
-            {badgePills.map((label) => (
+            {pills.map((pill) => (
               <Box
-                key={label}
+                key={pill.key}
                 sx={{
                   display: "flex",
                   alignItems: "center",
-                  gap: "12px",
+                  gap: "8px",
                   height: "48px",
-                  background: "rgba(69, 87, 176, 0.3)",
-                  border: "1px solid rgba(255,255,255,0.05)",
+                  background: "rgba(255,255,255,0.03)",
+                  border: "1px solid rgba(255,255,255,0.08)",
                   borderRadius: "24px",
-                  padding: "0 14px",
+                  padding: "0 16px",
                 }}
               >
                 <Box
-                  component="img"
-                  src={ChecksIcon}
-                  alt="Check"
-                  sx={{ width: "18px", height: "18px" }}
+                  sx={{
+                    width: "10px",
+                    height: "10px",
+                    borderRadius: "50%",
+                    background: pill.dot,
+                    flexShrink: 0,
+                  }}
                 />
-                <Typography
-                  sx={{ color: "#ffffff", fontSize: "16px", fontWeight: 500 }}
-                >
-                  {label}
+                <Typography sx={{ color: "rgba(255,255,255,0.8)", fontSize: "16px" }}>
+                  {t(`hero.${pill.key}`)}
                 </Typography>
               </Box>
             ))}
           </Box>
 
-          <Box
+          <Button
+            onClick={() => scrollToSection("#pricing")}
             sx={{
-              display: "flex",
-              gap: "20px",
               mt: "40px",
-              flexWrap: "wrap",
-              justifyContent: { xs: "center", md: "flex-start" },
+              height: "60px",
+              px: "24px",
+              borderRadius: "45px",
+              background: RED,
+              color: "#F6F8FC",
+              fontSize: "18px",
+              fontWeight: 500,
+              textTransform: "none",
+              "&:hover": { background: "#B02133" },
             }}
           >
-            <Box
-              component="a"
-              href="https://apps.apple.com/pk/app/buez/id6753902802"
-              target="_blank"
-              rel="noopener noreferrer"
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: "16px",
-                width: "206px",
-                height: "68px",
-                background: "rgba(255,255,255,0.2)",
-                borderRadius: "12px",
-                padding: "0 21px",
-                cursor: "pointer",
-                textDecoration: "none",
-                transition: "background 0.3s ease",
-                "&:hover": { background: "rgba(255,255,255,0.28)" },
-              }}
-            >
-              <Box
-                component="img"
-                src={AppleStoreIcon}
-                alt="App Store"
-                sx={{ width: "28px", height: "30px" }}
-              />
-              <Box sx={{ textAlign: "left" }}>
-                <Typography
-                  sx={{
-                    color: "rgba(255,255,255,0.6)",
-                    fontSize: "14px",
-                    lineHeight: 1.2,
-                  }}
-                >
-                  {t("store.downloadOnThe")}
-                </Typography>
-                <Typography
-                  sx={{
-                    color: "#ffffff",
-                    fontSize: "18px",
-                    fontWeight: 600,
-                    lineHeight: 1.3,
-                  }}
-                >
-                  {t("store.appStore")}
-                </Typography>
-              </Box>
-            </Box>
-
-            <Box
-              component="a"
-              href="https://play.google.com/store/apps/details?id=com.adamburg.buez"
-              target="_blank"
-              rel="noopener noreferrer"
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: "16px",
-                width: "206px",
-                height: "68px",
-                background: "rgba(255,255,255,0.2)",
-                borderRadius: "12px",
-                padding: "0 21px",
-                cursor: "pointer",
-                textDecoration: "none",
-                transition: "background 0.3s ease",
-                "&:hover": { background: "rgba(255,255,255,0.28)" },
-              }}
-            >
-              <Box
-                component="img"
-                src={GooglePlayIcon}
-                alt="Google Play"
-                sx={{ width: "29px", height: "32px" }}
-              />
-              <Box sx={{ textAlign: "left" }}>
-                <Typography
-                  sx={{
-                    color: "rgba(255,255,255,0.6)",
-                    fontSize: "14px",
-                    lineHeight: 1.2,
-                  }}
-                >
-                  {t("store.getItOn")}
-                </Typography>
-                <Typography
-                  sx={{
-                    color: "#ffffff",
-                    fontSize: "18px",
-                    fontWeight: 600,
-                    lineHeight: 1.3,
-                  }}
-                >
-                  {t("store.googlePlay")}
-                </Typography>
-              </Box>
-            </Box>
-          </Box>
+            {t("hero.cta")}
+          </Button>
         </Grid>
 
         <Grid
           xs={12}
           md={6}
-          sx={{
-            textAlign: { xs: "center", md: "right" },
-            position: "relative",
-          }}
+          sx={{ display: "flex", justifyContent: { xs: "center", md: "flex-end" } }}
         >
-          <Box
-            component="img"
-            src={FounderImage}
-            alt="BUEZ Founder"
-            sx={{
-              width: { xs: "auto", md: "484px" },
-              maxWidth: { xs: "70%", md: "100%" },
-              height: "auto",
-            }}
-          />
-
+          {/* Phone + floating cards + 3D founder badge, laid out on Figma's 536×689 group */}
           <Box
             sx={{
-              display: { xs: "none", md: "flex" },
-              position: "absolute",
-              top: "106px",
-              right: "317px",
-              alignItems: "center",
-              width: "496px",
-              height: "92px",
-              background: "rgba(244, 255, 244, 0.1)",
-              backdropFilter: "blur(20px)",
-              borderRadius: "16px",
-              padding: "0 16px",
+              position: "relative",
+              width: { xs: "300px", sm: "420px", lg: "536px" },
+              aspectRatio: "536 / 689",
+              flexShrink: 0,
             }}
           >
             <Box
-              sx={{
-                width: "45px",
-                height: "45px",
-                borderRadius: "50%",
-                background: "rgba(69, 87, 176, 0.4)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-              }}
-            >
-              <Box
-                component="img"
-                src={TicketIcon}
-                alt="Slots"
-                sx={{ width: "27px", height: "27px" }}
-              />
-            </Box>
-
-            <Box sx={{ ml: "9px", textAlign: "left" }}>
-              <Typography
-                sx={{
-                  color: "rgba(255,255,255,0.8)",
-                  fontSize: "14px",
-                  fontWeight: 500,
-                }}
-              >
-                {t("hero.slotsRemaining")}
-              </Typography>
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "5px",
-                  mt: "8px",
-                }}
-              >
-                <Box
-                  sx={{
-                    width: "8px",
-                    height: "8px",
-                    borderRadius: "50%",
-                    background: "#FFDA44",
-                    flexShrink: 0,
-                    "@keyframes dotBeep": {
-                      "0%": {
-                        transform: "scale(1)",
-                        boxShadow: "0 0 0 0 rgba(255,218,68,0.55)",
-                      },
-                      "50%": {
-                        transform: "scale(1.35)",
-                      },
-                      "100%": {
-                        transform: "scale(1)",
-                        boxShadow: "0 0 0 9px rgba(255,218,68,0)",
-                      },
-                    },
-                    animation: "dotBeep 1.6s ease-out infinite",
-                    "@media (prefers-reduced-motion: reduce)": {
-                      animation: "none",
-                    },
-                  }}
-                />
-                <Typography
-                  sx={{ color: "rgba(255,255,255,0.4)", fontSize: "14px" }}
-                >
-                  {t("hero.slotsCount", { remaining })}
-                </Typography>
-              </Box>
-            </Box>
-
+              component="img"
+              src={HeroPhoneImage}
+              alt={t("hero.phoneAlt")}
+              sx={{ position: "absolute", top: 0, left: 0, width: "90.3%", height: "auto" }}
+            />
             <Box
+              component="img"
+              src={FounderBadgeImage}
+              alt={t("hero.founderBadgeAlt")}
               sx={{
-                width: "1px",
-                height: "59px",
-                background: "rgba(255,255,255,0.15)",
-                ml: "18px",
-                flexShrink: 0,
+                position: "absolute",
+                left: "39.7%",
+                top: "74%",
+                width: "40.9%",
+                height: "auto",
+                zIndex: 2,
               }}
             />
 
-            <Box sx={{ ml: "18px" }}>
-              <Box sx={{ display: "flex", alignItems: "baseline", gap: "4px" }}>
-                <Typography
-                  sx={{
-                    color: "#ffffff",
-                    fontSize: "36px",
-                    fontWeight: 600,
-                    lineHeight: 1,
-                  }}
-                >
-                  {filled}
-                </Typography>
-                <Typography
-                  sx={{ color: "rgba(255,255,255,0.4)", fontSize: "20px" }}
-                >
-                  /{total}
-                </Typography>
+            {/* Christmas Yearly price card */}
+            <Box sx={{ ...floatingCardSx, left: "0.7%", top: "20.2%" }}>
+              <Box sx={iconTileSx("rgba(200,40,60,0.25)")}>
+                <Box component="img" src={GiftIcon} alt="" sx={{ width: "24px" }} />
               </Box>
-              <Box
-                sx={{
-                  position: "relative",
-                  width: "92px",
-                  height: "4px",
-                  borderRadius: "2px",
-                  background: "rgba(255,255,255,0.1)",
-                  mt: "10px",
-                }}
-              >
-                <Box
-                  sx={{
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    width: `${percentFilled}%`,
-                    height: "4px",
-                    borderRadius: "2px",
-                    background: "#4557B0",
-                  }}
-                />
+              <Box>
+                <Typography sx={{ color: "rgba(255,255,255,0.6)", fontSize: "10px" }}>
+                  {t("hero.card.title")}
+                </Typography>
+                <Typography sx={{ color: "#ffffff", fontSize: "16px", fontWeight: 700, lineHeight: 1.4 }}>
+                  {t("hero.card.price")}{" "}
+                  <Box component="span" sx={{ fontSize: "10px", fontWeight: 400 }}>
+                    {t("hero.card.period")}
+                  </Box>
+                </Typography>
+                <Typography sx={{ color: GOLD, fontSize: "10px" }}>
+                  {t("hero.card.ends")}
+                </Typography>
               </Box>
             </Box>
 
-            <Box sx={{ display: "flex", alignItems: "center", ml: "auto" }}>
-              {heroAvatars.map((avatar, index) => (
-                <Box
-                  key={index}
-                  component="img"
-                  src={avatar}
-                  alt={`Founder ${index + 1}`}
-                  sx={{
-                    width: "33px",
-                    height: "33px",
-                    borderRadius: "50%",
-                    objectFit: "cover",
-                    border: "1px solid #1A1F30",
-                    ml: index === 0 ? 0 : "-10px",
-                  }}
-                />
-              ))}
-              {extraFounders > 0 && (
-                <Box
-                  sx={{
-                    width: "32px",
-                    height: "32px",
-                    borderRadius: "50%",
-                    background: "rgba(255,255,255,0.1)",
-                    border: "1px solid #1A1F30",
-                    ml: "-9px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Typography
-                    sx={{ color: "#ffffff", fontSize: "10px", fontWeight: 500 }}
-                  >
-                    +{extraFounders}
-                  </Typography>
-                </Box>
-              )}
+            {/* Nearby holiday request card */}
+            <Box sx={{ ...floatingCardSx, left: "70%", top: "44.7%" }}>
+              <Box sx={iconTileSx("rgba(78,182,144,0.18)")}>
+                <Box component="img" src={TreeIcon} alt="" sx={{ width: "22px" }} />
+              </Box>
+              <Box>
+                <Typography sx={{ color: "#ffffff", fontSize: "14px", fontWeight: 500, whiteSpace: "nowrap" }}>
+                  {t("hero.request.title")}
+                </Typography>
+                <Typography sx={{ color: "rgba(255,255,255,0.5)", fontSize: "10px", whiteSpace: "nowrap" }}>
+                  {t("hero.request.meta")}
+                </Typography>
+              </Box>
             </Box>
           </Box>
         </Grid>

@@ -11,7 +11,7 @@ import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-const faqKeys = ["what", "trial", "post", "offer", "subscription"];
+const faqKeys = ["what", "founder", "post", "offer", "subscription"];
 
 const FrequentlyAskQuestion = () => {
   const { t } = useTranslation();
@@ -123,7 +123,8 @@ const FrequentlyAskQuestion = () => {
               >
                 <Typography
                   sx={{
-                    color: "#F4FFF4",
+                    color: expanded === faq.id ? "#E8B84A" : "#F4FFF4",
+                    transition: "color 0.2s ease",
                     fontSize: "16px",
                     fontWeight: 600,
                     lineHeight: 1.25,

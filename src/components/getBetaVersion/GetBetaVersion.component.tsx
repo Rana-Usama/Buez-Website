@@ -3,7 +3,8 @@ import React from "react";
 import { Box, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 // Assets
-import GetBetaPhoneImage from "../../assets/getBetaPhone.png";
+import DownloadPhoneImage from "../../assets/christmas/downloadPhone.png";
+import SnowTexture from "../../assets/christmas/snowTexture.png";
 import AppleStoreIcon from "../../assets/applestore.svg";
 import GooglePlayIcon from "../../assets/googleplay.svg";
 
@@ -18,12 +19,12 @@ const StoreButton = ({ eyebrow, label, icon, iconAlt, iconSx, href }) => (
       display: "flex",
       alignItems: "center",
       gap: "16px",
-      width: "206px",
+      width: "222px",
       height: "68px",
       background: "rgba(255,255,255,0.2)",
       border: 0,
-      borderRadius: "12px",
-      padding: "0 21px",
+      borderRadius: "34px",
+      padding: "0 24px",
       cursor: "pointer",
       textAlign: "left",
       textDecoration: "none",
@@ -90,82 +91,67 @@ const GetBetaVersion = () => {
           px: { xs: "15px", md: "20px" },
         }}
       >
+        {/* Christmas card: navy panel with a snowflake texture, phone cropped
+            by the bottom edge on desktop (Figma "Get your home Christmas-ready"). */}
         <Box
           sx={{
             position: "relative",
-            zIndex: 1,
-            "&::before": {
-              content: '""',
-              position: "absolute",
-              top: { xs: "-135px", md: "-235px" },
-              left: { xs: "-235px", md: "-270px" },
-              width: { xs: "360px", md: "520px" },
-              height: { xs: "360px", md: "500px" },
-              borderRadius: "50%",
-              background: "#2F80B5",
-              filter: "blur(170px)",
-              opacity: 0.58,
-              pointerEvents: "none",
-              zIndex: -1,
-            },
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexDirection: { xs: "column-reverse", md: "row" },
-            gap: { xs: "52px", md: "110px", lg: "150px" },
-            maxWidth: "1428px",
+            overflow: "hidden",
+            maxWidth: "1240px",
             margin: "0 auto",
-            width: "100%",
+            borderRadius: { xs: "24px", md: "40px" },
+            background: "linear-gradient(120deg, #283887 0%, #1A2358 70%)",
+            minHeight: { md: "450px" },
+            display: "flex",
+            alignItems: { xs: "center", md: "flex-start" },
+            flexDirection: { xs: "column-reverse", md: "row" },
+            gap: { xs: "40px", md: "96px" },
+            pt: { xs: "48px", md: "75px" },
+            px: { xs: "20px", md: "100px" },
             textAlign: { xs: "center", md: "left" },
           }}
         >
           <Box
+            aria-hidden
             sx={{
-              flex: { xs: "0 1 auto", md: "0 0 520px" },
-              display: "flex",
-              justifyContent: { xs: "center", md: "flex-start" },
-              pl: { md: "100px" },
-              width: "100%",
+              position: "absolute",
+              inset: 0,
+              backgroundImage: `url("${SnowTexture}")`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+              opacity: 0.9,
+              pointerEvents: "none",
             }}
-          >
-            <Box
-              component="img"
-              sx={{
-                width: { xs: "min(78vw, 314px)", md: "314px" },
-                height: "auto",
-              }}
-              src={GetBetaPhoneImage}
-              alt="BUEZ app welcome screen"
-            />
-          </Box>
+          />
+
           <Box
+            component="img"
+            src={DownloadPhoneImage}
+            alt="BUEZ app — payment successful, Merry Christmas"
             sx={{
-              flex: "1 1 auto",
-              maxWidth: "820px",
-              width: "100%",
+              position: "relative",
+              width: { xs: "min(70vw, 280px)", md: "314px" },
+              height: "auto",
+              flexShrink: 0,
+              // Desktop: let the phone run off the bottom edge of the card.
+              mb: { xs: "-120px", md: "-255px" },
             }}
-          >
+          />
+
+          <Box sx={{ position: "relative", maxWidth: "670px", width: "100%" }}>
             <Box
               sx={{
                 display: "inline-flex",
                 alignItems: "center",
-                justifyContent: "center",
-                minHeight: "26px",
-                px: "15px",
-                borderRadius: "999px",
-                background: "rgba(69, 87, 176, 0.3)",
-                border: "1px solid rgba(255,255,255,0.05)",
-                mb: { xs: "24px", md: "34px" },
+                height: "26px",
+                px: "10px",
+                borderRadius: "31px",
+                background: "rgba(232,184,74,0.2)",
+                border: "1px solid rgba(232,184,74,0.4)",
+                mb: "16px",
               }}
             >
-              <Typography
-                sx={{
-                  color: "#ffffff",
-                  fontSize: "12px",
-                  fontWeight: 500,
-                  lineHeight: 1,
-                }}
-              >
+              <Typography sx={{ color: "#E8B84A", fontSize: "12px", fontWeight: 600 }}>
                 {t("download.badge")}
               </Typography>
             </Box>
@@ -173,10 +159,11 @@ const GetBetaVersion = () => {
             <Typography
               component="h2"
               sx={{
+                fontFamily: "'Inter', 'Poppins', sans-serif",
                 color: "#ffffff",
-                fontSize: { xs: "28px", md: "34px" },
+                fontSize: { xs: "28px", md: "40px" },
                 fontWeight: 600,
-                lineHeight: 1.15,
+                lineHeight: 1.3,
               }}
             >
               {t("download.title")}
@@ -185,12 +172,11 @@ const GetBetaVersion = () => {
             <Typography
               component="p"
               sx={{
-                color: "rgba(255,255,255,0.6)",
-                fontSize: { xs: "14px", md: "16px" },
-                lineHeight: 1.55,
-                mt: { xs: "22px", md: "36px" },
-                mx: { xs: "auto", md: 0 },
-                maxWidth: "860px",
+                fontFamily: "'Inter', 'Poppins', sans-serif",
+                color: "rgba(255,255,255,0.4)",
+                fontSize: { xs: "15px", md: "18px" },
+                lineHeight: 1.67,
+                mt: "10px",
               }}
             >
               {t("download.description")}
@@ -202,7 +188,8 @@ const GetBetaVersion = () => {
                 flexWrap: "wrap",
                 justifyContent: { xs: "center", md: "flex-start" },
                 gap: "20px",
-                mt: { xs: "38px", md: "70px" },
+                mt: "40px",
+                pb: { xs: "8px", md: "75px" },
               }}
             >
               {storeButtons.map((button) => (

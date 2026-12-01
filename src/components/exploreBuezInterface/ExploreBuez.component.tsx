@@ -6,11 +6,11 @@ import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import { useTranslation } from "react-i18next";
 // Assets
-import ExplorePhone1 from "../../assets/explorePhone1.png";
-import ExplorePhone2 from "../../assets/explorePhone2.png";
-import ExplorePhone3 from "../../assets/explorePhone3.png";
-import ExplorePhone4 from "../../assets/explorePhone4.png";
-import ExplorePhone5 from "../../assets/explorePhone5.png";
+import ExplorePhone1 from "../../assets/christmas/explorePhone1.png";
+import ExplorePhone2 from "../../assets/christmas/explorePhone2.png";
+import ExplorePhone3 from "../../assets/christmas/explorePhone3.png";
+import ExplorePhone4 from "../../assets/christmas/explorePhone4.png";
+import ExplorePhone5 from "../../assets/christmas/explorePhone5.png";
 
 const images = [
   ExplorePhone1,
