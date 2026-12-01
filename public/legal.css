@@ -1,0 +1,412 @@
+/*
+ * Shared styling for the standalone legal pages (privacy/, terms/).
+ *
+ * These pages live in public/ as plain HTML so that crawlers — including
+ * Google's OAuth brand review — see the content without executing JS. They
+ * deliberately mirror the landing page's design language (Poppins, #020617
+ * ground, glass pill header, #090D1D footer) rather than importing from the
+ * React app, which would pull them back into the SPA.
+ */
+
+:root {
+  --ground: #020617;
+  --footer-bg: #090d1d;
+  --text: #ffffff;
+  --muted: rgba(255, 255, 255, 0.6);
+  --line: rgba(244, 255, 244, 0.4);
+  --glow: rgba(47, 128, 181, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Header: floating glass pill, mirrors Header.component.tsx ---- */
+
+.site-header {
+  position: fixed;
+  top: 20px;
+  left: 0;
+  right: 0;
+  z-index: 1100;
+  padding: 0 20px;
+}
+
+.bar {
+  max-width: 1428px;
+  margin: 0 auto;
+  border-radius: 51px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.08),
+      rgba(255, 255, 255, 0.02)
+    ),
+    linear-gradient(rgba(2, 6, 23, 0.65), rgba(2, 6, 23, 0.65));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 15px 40px;
+}
+
+.brand img {
+  height: 60px;
+  width: auto;
+  display: block;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.nav a {
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity 0.3s ease;
+}
+
+.nav a:hover {
+  opacity: 0.7;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  color: #020617;
+  border-radius: 50px;
+  padding: 8px 20px;
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cta img {
+  width: 39px;
+  display: block;
+}
+
+/* ---------- Page body ---------------------------------------------------- */
+
+.page {
+  position: relative;
+  overflow: hidden;
+  padding: 180px 0 120px;
+}
+
+/* Corner glow: blurred solid circle, the same trick the sections use. */
+.page::before,
+.page::after {
+  content: "";
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: var(--glow);
+  filter: blur(180px);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.page::before {
+  top: -260px;
+  right: -200px;
+}
+
+.page::after {
+  bottom: -300px;
+  left: -240px;
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 1428px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+.content {
+  max-width: 860px;
+}
+
+.chip {
+  display: inline-block;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50px;
+  padding: 5px 16px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 22px;
+}
+
+h1 {
+  font-size: 52px;
+  line-height: 1.2;
+  font-weight: 600;
+  margin: 0 0 14px;
+}
+
+.updated {
+  color: var(--muted);
+  font-size: 15px;
+  margin: 0 0 52px;
+}
+
+h2 {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 46px 0 12px;
+}
+
+.content p {
+  color: var(--muted);
+  font-size: 16px;
+  margin: 0 0 18px;
+}
+
+.content a {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Footer: mirrors Footer.component.tsx ------------------------- */
+
+.site-footer {
+  background: var(--footer-bg);
+  padding: 84px 40px 52px;
+}
+
+.footer-inner {
+  max-width: 1428px;
+  margin: 0 auto;
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 760px) 363px;
+  justify-content: space-between;
+  gap: 80px;
+  margin-bottom: 63px;
+}
+
+.footer-logo {
+  height: 53px;
+  width: auto;
+  display: block;
+  margin-bottom: 20px;
+}
+
+.footer-about {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.7;
+  text-align: justify;
+  max-width: 333px;
+  margin: 0 0 30px;
+}
+
+.socials {
+  display: flex;
+  align-items: center;
+  gap: 41px;
+}
+
+.socials a {
+  opacity: 0.8;
+  transition: opacity 0.3s ease;
+  display: inline-flex;
+}
+
+.socials a:hover {
+  opacity: 1;
+}
+
+.socials img {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.rule {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.connect-title {
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin: 0 0 22px;
+}
+
+.connect-text {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 16px;
+  line-height: 1.7;
+  margin: 0 0 33px;
+}
+
+.connect-mail {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+  padding: 0 28px;
+  border-radius: 27px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 15px;
+  text-decoration: none;
+  transition: background 0.3s ease;
+}
+
+.connect-mail:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.divider {
+  height: 1px;
+  background: var(--line);
+  width: 100%;
+  max-width: 1167px;
+  margin: 0 auto 28px;
+}
+
+.footer-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 32px;
+  margin-bottom: 6px;
+}
+
+.legal-links a {
+  color: var(--muted);
+  font-size: 16px;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.legal-links a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.legal-links a[aria-current="page"] {
+  color: #ffffff;
+}
+
+.copyright,
+.credit {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.copyright {
+  color: var(--muted);
+}
+
+.credit {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ---------- Responsive --------------------------------------------------- */
+
+@media (max-width: 1100px) {
+  .nav {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .footer-top {
+    grid-template-columns: 1fr;
+    gap: 54px;
+    margin-bottom: 56px;
+  }
+  .footer-about {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .site-header {
+    padding: 0 15px;
+  }
+  .toolbar {
+    padding: 6px 20px;
+  }
+  .brand img {
+    height: 45px;
+  }
+  .page {
+    padding: 130px 0 80px;
+  }
+  .container {
+    padding: 0 20px;
+  }
+  h1 {
+    font-size: 32px;
+  }
+  h2 {
+    font-size: 19px;
+    margin-top: 36px;
+  }
+  .updated {
+    margin-bottom: 36px;
+  }
+  .site-footer {
+    padding: 70px 20px 56px;
+  }
+  .socials {
+    gap: 20px;
+  }
+}
