@@ -83,7 +83,7 @@ const WhyChooseBuez = () => {
       sx={{
         // Transparent (body is #020617) so the page glows show; see shared/Glow.
         pt: { xs: "70px", md: "96px" },
-        pb: { xs: "0px", md: "96px" },
+        pb: { xs: "70px", md: "96px" },
         px: { xs: "15px", md: "20px" },
         textAlign: "center",
         position: "relative",

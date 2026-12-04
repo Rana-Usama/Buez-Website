@@ -35,7 +35,7 @@ const FrequentlyAskQuestion = () => {
         // Transparent (body is #020617) so the page glows show; see shared/Glow.
         position: "relative",
         overflowX: "clip",
-        pt: { xs: "60px", md: "80px" },
+        pt: { xs: "70px", md: "96px" },
         pb: { xs: "70px", md: "96px" },
         px: { xs: "15px", md: "20px" },
       }}

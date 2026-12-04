@@ -98,7 +98,8 @@ const GetBetaVersion = () => {
       ></Box>
       <Box
         sx={{
-          pt: { xs: "55px", md: "88px" },
+          // 70 / 96px section spacing, incl. the #downloadApp spacer (40 / 70px).
+          pt: { xs: "30px", md: "26px" },
           pb: { xs: "70px", md: "96px" },
           px: { xs: "15px", md: "20px" },
         }}

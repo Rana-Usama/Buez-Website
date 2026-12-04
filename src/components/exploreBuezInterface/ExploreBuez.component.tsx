@@ -77,7 +77,10 @@ const ExploreBuez = () => {
         background:
           "linear-gradient(to bottom, rgb(22,28,72) 0px, rgba(22,28,72,0.55) 50px, rgba(22,28,72,0) 120px)",
         pb: { xs: "70px", md: "96px" },
-        pt: { xs: "70px", md: "150px" }, // Figma: ~170px from the pricing cards to this title
+        // Below lg Pricing ends with its snow scenery, so the normal 70 / 96px;
+        // at lg the scenery sits beside the cards and the section ends at the
+        // cards, so this supplies the whole 192px gap.
+        pt: { xs: "70px", md: "96px", lg: "192px" },
         px: { xs: "15px", md: "20px" },
         textAlign: "center",
         minHeight: "600px",

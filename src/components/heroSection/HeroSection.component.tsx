@@ -60,7 +60,7 @@ const HeroSection = () => {
         // Clip sideways only: the snow layer reaches up over the promo bar.
         overflowX: "clip",
         pt: { xs: "130px", md: "185px" },
-        pb: { xs: "60px", md: "60px" },
+        pb: { xs: "70px", md: "96px" },
         px: { xs: "15px", md: "20px" },
       }}
     >

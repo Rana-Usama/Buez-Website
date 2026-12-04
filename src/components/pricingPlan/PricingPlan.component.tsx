@@ -296,7 +296,7 @@ const PricingPlan = () => {
         // Below lg the cards fill the width, so the snowman + tree stand in
         // this extra space under the cards instead of beside them.
         pb: { xs: "150px", md: "190px", lg: "0px" },
-        pt: { xs: "70px", md: "88px" },
+        pt: { xs: "70px", md: "96px" },
         px: { xs: "15px", md: "20px" },
         textAlign: "center",
         overflowX: "clip", // keep vertical overflow visible for dropdown

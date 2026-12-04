@@ -17,7 +17,10 @@ const WhatIsBuez = () => {
       ></Box>
       <Box
         sx={{
-          pt: { xs: "40px", md: "70px" },
+          // Section spacing is 70 / 96px each side; the #about spacer above
+          // (scroll anchor) supplies 40 / 70px of the top.
+          pt: { xs: "30px", md: "26px" },
+          pb: { xs: "70px", md: "96px" },
           px: { xs: "15px", md: "20px" },
         }}
       >
