@@ -13,11 +13,10 @@ const WhatIsBuez = () => {
     <>
       <Box
         id="about"
-        sx={{ height: { xs: "40px", md: "70px" }, background: "#020617" }}
+        sx={{ height: { xs: "40px", md: "70px" } }}
       ></Box>
       <Box
         sx={{
-          background: "#020617",
           pt: { xs: "40px", md: "70px" },
           px: { xs: "15px", md: "20px" },
         }}

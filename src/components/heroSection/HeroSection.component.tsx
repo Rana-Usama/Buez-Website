@@ -4,6 +4,8 @@ import { Box, Typography, Grid, Button } from "@mui/material";
 import { Trans, useTranslation } from "react-i18next";
 // Shared
 import Snowfall from "../../shared/Snowfall";
+import Glow from "../../shared/Glow";
+import { PROMO_BAR_HEIGHT } from "../promoBar/PromoBar.component";
 import { useScrollToSection } from "../../shared/useScrollToSection";
 // Assets
 import HeroPhoneImage from "../../assets/christmas/heroPhone.png";
@@ -54,28 +56,34 @@ const HeroSection = () => {
     <Box
       sx={{
         position: "relative",
-        background: "#020617",
-        overflow: "hidden",
+        // Transparent on purpose (body is #020617) so the page glows show.
+        // Clip sideways only: the snow layer reaches up over the promo bar.
+        overflowX: "clip",
         pt: { xs: "130px", md: "185px" },
         pb: { xs: "60px", md: "60px" },
         px: { xs: "15px", md: "20px" },
-        "&::before": {
-          content: '""',
-          position: "absolute",
-          top: "-220px",
-          left: "-220px",
-          width: "700px",
-          height: "700px",
-          borderRadius: "50%",
-          background: "rgba(47, 128, 181, 1)",
-          filter: "blur(180px)",
-          opacity: 0.55,
-          pointerEvents: "none",
-          zIndex: 0,
-        },
       }}
     >
-      <Snowfall seed={11} zIndex={0} />
+      {/* Figma Vector 2: big indigo glow in the top-left corner (page y -270,
+          the hero starts at y 60 under the promo bar). */}
+      <Glow width={1179} height={917} figmaBlur={500} sx={{ top: "-330px", left: "-179px" }} />
+      {/* Figma Vector 3: right edge, straddling the hero / What is BUEZ seam
+          (starts 26px above the hero's bottom). */}
+      <Glow
+        width={597}
+        height={340}
+        sx={{ display: { xs: "none", md: "block" }, bottom: "-314px", right: "-249px" }}
+      />
+
+      {/* Figma: the snowfall is the top layer from the very top of the page,
+          so flakes drift over the red promo bar and the navbar too. */}
+      <Snowfall
+        seed={11}
+        zIndex={1102}
+        sx={{
+          top: { xs: `-${PROMO_BAR_HEIGHT.xs}px`, md: `-${PROMO_BAR_HEIGHT.md}px` },
+        }}
+      />
 
       <Grid
         container

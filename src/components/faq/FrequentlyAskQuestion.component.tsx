@@ -10,6 +10,7 @@ import {
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import Glow from "../../shared/Glow";
 
 const faqKeys = ["what", "founder", "post", "offer", "subscription"];
 
@@ -31,20 +32,30 @@ const FrequentlyAskQuestion = () => {
   return (
     <Box
       sx={{
-        background: "#020617",
+        // Transparent (body is #020617) so the page glows show; see shared/Glow.
+        position: "relative",
+        overflowX: "clip",
         pt: { xs: "60px", md: "80px" },
         pb: { xs: "70px", md: "96px" },
         px: { xs: "15px", md: "20px" },
       }}
     >
+      {/* Figma Vector 7: right edge, low in the FAQ, bleeding into the
+          strip above the footer curve. */}
+      <Glow
+        width={725}
+        height={573}
+        sx={{ display: { xs: "none", md: "block" }, top: "340px", right: "-334px" }}
+      />
       <Box
         sx={{
           maxWidth: "1428px",
           margin: "0 auto",
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "570px 1fr" },
+          // 900–1199px: proportional columns so the questions aren't squeezed.
+          gridTemplateColumns: { xs: "1fr", md: "minmax(0, 1fr) minmax(0, 1.4fr)", lg: "570px 1fr" },
           alignItems: "center",
-          columnGap: { md: "159px" },
+          columnGap: { md: "56px", lg: "159px" },
         }}
       >
         {/* Left Section - Heading & Description */}

@@ -1,6 +1,12 @@
 import { createTheme } from "@mui/material/styles";
 
 const theme = createTheme({
+  // Page colour behind every section (CssBaseline paints <body> with this).
+  // Was MUI's default white, which bled through the fractional-pixel seams
+  // between the dark sections on high-DPI phones as thin grey lines.
+  palette: {
+    background: { default: "#020617" },
+  },
   typography: {
     fontFamily: "'Poppins', sans-serif",
     // You can also customize specific variants if needed

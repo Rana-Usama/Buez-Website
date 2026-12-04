@@ -2,6 +2,7 @@ import React, { useState } from "react";
 // MUI Imports
 import { Box, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import { CarouselArrowButton, singleSlotSx, useSwipe } from "../../shared/fanCarousel";
 // Assets
 import FounderBadgeIcon from "../../assets/featureTrialGift.svg";
 import LocationTaskIcon from "../../assets/featureLocationTask.png";
@@ -31,6 +32,10 @@ const featureDefs = [
 const OurFeatures = () => {
   const { t } = useTranslation();
   const [activeFeature, setActiveFeature] = useState(0);
+  const count = featureDefs.length;
+  const prevFeature = () => setActiveFeature((a) => (a + count - 1) % count);
+  const nextFeature = () => setActiveFeature((a) => (a + 1) % count);
+  const swipe = useSwipe(prevFeature, nextFeature);
 
   const features = featureDefs.map((def) => ({
     title: t(`features.items.${def.key}.title`),
@@ -40,6 +45,29 @@ const OurFeatures = () => {
     image: def.image,
     festive: "festive" in def && def.festive,
   }));
+
+  const activeCardBackground = (festive: boolean) =>
+    festive
+      ? "linear-gradient(90deg, rgba(200,40,60,0.35), rgba(135,153,242,0.35))"
+      : "linear-gradient(90deg, rgba(37,50,117,0.3), rgba(69,94,219,0.3))";
+
+  const iconCircle = (feature: (typeof features)[number]) => (
+    <Box
+      sx={{
+        width: "48px",
+        height: "48px",
+        borderRadius: "50%",
+        flexShrink: 0,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: "rgba(85,113,255,0.2)",
+        transition: "all 0.3s ease",
+      }}
+    >
+      {renderIcon(feature, 24)}
+    </Box>
+  );
 
   const renderIcon = (feature: (typeof features)[number], size: number) => (
     <Box
@@ -54,7 +82,8 @@ const OurFeatures = () => {
     <Box
       id="ourFeatures"
       sx={{
-        background: "#020617",
+        // Clip sideways: the mobile phone fan peeks past the screen edges.
+        overflowX: "clip",
         py: { xs: "70px", md: "96px" },
         px: { xs: "15px", md: "20px" },
       }}
@@ -102,15 +131,18 @@ const OurFeatures = () => {
           gap: { xs: "50px", md: "60px" },
         }}
       >
-        {/* Left - Feature list */}
+        {/* Left - Feature list (desktop; mobile shows one card at a time below) */}
         <Box
           sx={{
-            width: { xs: "100%", md: "547px" },
-            flexShrink: 0,
+            display: { xs: "none", md: "flex" },
+            width: "547px",
+            // Allowed to shrink on small desktops (900–1040px): at a fixed
+            // 547px the list + phone overflowed and the page scrolled sideways.
+            flexShrink: { xs: 0, md: 1 },
+            minWidth: { md: "400px" },
             background: "rgba(37,50,117,0.05)",
             borderRadius: "16px",
-            padding: { xs: "20px", md: "24px 20px 32px" },
-            display: "flex",
+            padding: "24px 20px 32px",
             flexDirection: "column",
           }}
         >
@@ -127,34 +159,16 @@ const OurFeatures = () => {
                   gap: "16px",
                   cursor: "pointer",
                   borderRadius: "14px",
-                  height: isActive ? { xs: "auto", md: "104px" } : "56px",
-                  padding: isActive ? { xs: "16px", md: "0 14px" } : "0 14px",
-                  mb: isLast ? 0 : isActive ? "40px" : { xs: "20px", md: "60px" },
-                  background: isActive
-                    ? feature.festive
-                      ? "linear-gradient(90deg, rgba(200,40,60,0.35), rgba(135,153,242,0.35))"
-                      : "linear-gradient(90deg, rgba(37,50,117,0.3), rgba(69,94,219,0.3))"
-                    : "transparent",
+                  height: isActive ? "104px" : "56px",
+                  padding: "0 14px",
+                  mb: isLast ? 0 : isActive ? "40px" : "60px",
+                  background: isActive ? activeCardBackground(feature.festive) : "transparent",
                   opacity: isActive ? 1 : 0.4,
                   transition: "all 0.3s ease",
                   "&:hover": { opacity: isActive ? 1 : 0.7 },
                 }}
               >
-                <Box
-                  sx={{
-                    width: "48px",
-                    height: "48px",
-                    borderRadius: "50%",
-                    flexShrink: 0,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    background: "rgba(85,113,255,0.2)",
-                    transition: "all 0.3s ease",
-                  }}
-                >
-                  {renderIcon(feature, 24)}
-                </Box>
+                {iconCircle(feature)}
 
                 <Box>
                   <Typography
@@ -184,11 +198,98 @@ const OurFeatures = () => {
           })}
         </Box>
 
-        {/* Right - Phone image + floating tooltip */}
+        {/* Mobile & tablet: one feature at a time. Its card (icon + title on
+            one row, description below) sits above its phone, with arrows +
+            dots underneath; swipeable. Every card / phone shares one grid
+            cell, so the block is as tall as the longest card and nothing
+            jumps when switching; inactive ones shrink and fade out (same
+            motion as ExploreBuez on mobile). */}
+        <Box
+          {...swipe}
+          sx={{
+            display: { xs: "flex", md: "none" },
+            flexDirection: "column",
+            alignItems: "center",
+            gap: "28px",
+            width: "100%",
+            maxWidth: "480px",
+            touchAction: "pan-y",
+          }}
+        >
+          <Box sx={{ display: "grid", width: "100%" }}>
+            {features.map((feature, index) => (
+              <Box
+                key={index}
+                aria-hidden={index !== activeFeature}
+                sx={{
+                  gridColumn: 1,
+                  gridRow: 1,
+                  borderRadius: "14px",
+                  padding: "16px",
+                  textAlign: "left",
+                  background: activeCardBackground(feature.festive),
+                  ...singleSlotSx(index === activeFeature),
+                }}
+              >
+                <Box sx={{ display: "flex", alignItems: "center", gap: "14px" }}>
+                  {iconCircle(feature)}
+                  <Typography sx={{ color: "#ffffff", fontSize: "18px", fontWeight: 600, lineHeight: 1.3 }}>
+                    {feature.title}
+                  </Typography>
+                </Box>
+                <Typography sx={{ color: "rgba(255,255,255,0.7)", fontSize: "14px", lineHeight: 1.6, mt: "12px" }}>
+                  {feature.description}
+                </Typography>
+              </Box>
+            ))}
+          </Box>
+
+          <Box sx={{ display: "grid", width: "100%" }}>
+            {features.map((feature, index) => (
+              <Box
+                key={index}
+                component="img"
+                src={feature.image}
+                alt={feature.title}
+                aria-hidden={index !== activeFeature}
+                sx={{
+                  gridColumn: 1,
+                  gridRow: 1,
+                  justifySelf: "center",
+                  alignSelf: "center",
+                  width: "min(290px, 100vw - 70px)",
+                  height: "auto",
+                  ...singleSlotSx(index === activeFeature),
+                }}
+              />
+            ))}
+          </Box>
+
+          <Box sx={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <CarouselArrowButton direction="prev" onClick={prevFeature} label="Previous feature" sx={{ mr: "10px" }} />
+            {features.map((_, i) => (
+              <Box
+                key={i}
+                onClick={() => setActiveFeature(i)}
+                sx={{
+                  width: i === activeFeature ? "12px" : "8px",
+                  height: i === activeFeature ? "12px" : "8px",
+                  borderRadius: "50%",
+                  background: i === activeFeature ? "#ffffff" : "rgba(255, 255, 255, 0.3)",
+                  cursor: "pointer",
+                  transition: "all 0.3s ease",
+                }}
+              />
+            ))}
+            <CarouselArrowButton direction="next" onClick={nextFeature} label="Next feature" sx={{ ml: "10px" }} />
+          </Box>
+        </Box>
+
+        {/* Right - Phone image + floating tooltip (desktop) */}
         <Box
           sx={{
             flex: 1,
-            display: "flex",
+            display: { xs: "none", md: "flex" },
             justifyContent: { xs: "center", md: "flex-end" },
             position: "relative",
             pr: { md: "39px" },
@@ -199,7 +300,7 @@ const OurFeatures = () => {
             src={features[activeFeature].image}
             alt={features[activeFeature].title}
             sx={{
-              width: { xs: "260px", md: "376px" },
+              width: { xs: "260px", md: "min(376px, 34vw)" },
               height: "auto",
               transition: "all 0.3s ease",
             }}
@@ -207,10 +308,10 @@ const OurFeatures = () => {
 
           <Box
             sx={{
-              display: { xs: "none", md: "flex" },
+              display: { xs: "none", lg: "flex" },
               position: "absolute",
               bottom: "71px",
-              right: { md: "300px", lg: "393px" },
+              right: { lg: "393px" },
               alignItems: "flex-start",
               gap: "16px",
               width: "345px",

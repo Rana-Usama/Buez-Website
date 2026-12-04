@@ -5,6 +5,8 @@ import { Box, Typography, IconButton } from "@mui/material";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import { useTranslation } from "react-i18next";
+import Glow from "../../shared/Glow";
+import { CarouselArrowButton, useSwipe } from "../../shared/fanCarousel";
 // Assets
 import ExplorePhone1 from "../../assets/christmas/explorePhone1.png";
 import ExplorePhone2 from "../../assets/christmas/explorePhone2.png";
@@ -21,16 +23,23 @@ const images = [
 ];
 
 // Fan layout from the Figma SVG (relative to the container center):
-// slots -2..2 → center offset, width, z-index
+// slots -2..2 → center offset, width, z-index (mobile), and for the desktop
+// 3D cover-flow a depth (px) and an inward turn (deg).
+//
+// Desktop is real 3D (perspective + preserve-3d) rather than z-index: the
+// phones overlap, and with flat layers the browser had to flip which one is
+// in front at some instant mid-move, which showed as a jerk in the centre.
+// In 3D, which phone covers which is worked out per pixel every frame as the
+// phones turn and move, so the overlap changes continuously.
 const slots: Record<
   number,
-  { offset: number; width: number; z: number }
+  { offset: number; width: number; z: number; depth: number; turn: number }
 > = {
-  [-2]: { offset: -367, width: 249, z: 3 },
-  [-1]: { offset: -195, width: 272, z: 4 },
-  [0]: { offset: 0, width: 309, z: 5 },
-  [1]: { offset: 195, width: 272, z: 4 },
-  [2]: { offset: 367, width: 249, z: 3 },
+  [-2]: { offset: -367, width: 249, z: 3, depth: -70, turn: 24 },
+  [-1]: { offset: -195, width: 272, z: 4, depth: -10, turn: 16 },
+  [0]: { offset: 0, width: 309, z: 5, depth: 0, turn: 0 },
+  [1]: { offset: 195, width: 272, z: 4, depth: -10, turn: -16 },
+  [2]: { offset: 367, width: 249, z: 3, depth: -70, turn: -24 },
 };
 
 const ExploreBuez = () => {
@@ -39,8 +48,10 @@ const ExploreBuez = () => {
 
   const prev = () => setActive((a) => (a + images.length - 1) % images.length);
   const next = () => setActive((a) => (a + 1) % images.length);
+  const swipe = useSwipe(prev, next);
 
   const arrowSx = {
+    display: { xs: "none", md: "inline-flex" },
     position: "absolute",
     top: "50%",
     transform: "translateY(-50%)",
@@ -60,32 +71,32 @@ const ExploreBuez = () => {
     <Box
       id="exploreBuez"
       sx={{
-        background: "#020617",
+        // Navy shadow band under PricingPlan's snowbanks (Figma): lighter navy
+        // at the top, fading to the page colour. Starts from the same
+        // rgb(22,28,72) PricingPlan ends on, so the seam is invisible.
+        background:
+          "linear-gradient(to bottom, rgb(22,28,72) 0px, rgba(22,28,72,0.55) 50px, rgba(22,28,72,0) 120px)",
         pb: { xs: "70px", md: "96px" },
-        pt: { xs: "70px", md: "88px" },
+        pt: { xs: "70px", md: "150px" }, // Figma: ~170px from the pricing cards to this title
         px: { xs: "15px", md: "20px" },
         textAlign: "center",
         minHeight: "600px",
         overflowX: "clip",
+        position: "relative",
       }}
     >
+      {/* Figma Vector 6: centred under the phone fan, bleeding down towards
+          the Download App card. */}
+      <Glow
+        width={874}
+        height={690}
+        sx={{ top: { xs: "420px", md: "520px" }, left: "calc(50% - 415px)" }}
+      />
       <Box
         sx={{
           maxWidth: "1428px",
           margin: "0 auto",
           position: "relative",
-          "&::before": {
-            content: '""',
-            position: "absolute",
-            top: "-216px",
-            right: "-921px",
-            width: "1540px",
-            height: "1560px",
-            background:
-              "radial-gradient(circle closest-side, rgba(47,128,181,0.3) 0%, rgba(47,128,181,0.12) 35%, rgba(47,128,181,0.04) 60%, rgba(47,128,181,0) 80%)",
-            pointerEvents: "none",
-            display: { xs: "none", md: "block" },
-          },
         }}
       >
         <Typography
@@ -120,21 +131,28 @@ const ExploreBuez = () => {
         <Box sx={{ position: "relative" }}>
           <IconButton
             onClick={prev}
-            sx={{ ...arrowSx, left: { xs: "0", md: "10px" } }}
+            sx={{ ...arrowSx, left: "10px" }}
           >
             <ArrowBackIosNewIcon sx={{ fontSize: "20px" }} />
           </IconButton>
           <IconButton
             onClick={next}
-            sx={{ ...arrowSx, right: { xs: "0", md: "10px" } }}
+            sx={{ ...arrowSx, right: "10px" }}
           >
             <ArrowForwardIosIcon sx={{ fontSize: "20px" }} />
           </IconButton>
 
           <Box
+            {...swipe}
             sx={{
               position: "relative",
-              height: { xs: "540px", md: "620px" },
+              // xs: fits the widest mobile phone (images are ~2.01:1 tall).
+              // --fan shrinks the whole desktop fan on 900–1199px screens.
+              "--fan": { md: 0.75, lg: 1 },
+              height: { xs: "calc(min(300px, 100vw - 60px) * 2.01 + 8px)", md: "calc(620px * var(--fan))" },
+              touchAction: "pan-y",
+              perspective: { md: "1600px" },
+              transformStyle: { md: "preserve-3d" },
             }}
           >
             {images.map((img, index) => {
@@ -154,15 +172,16 @@ const ExploreBuez = () => {
                     top: "50%",
                     left: "50%",
                     width: {
-                      xs: rel === 0 ? "260px" : "0px",
-                      md: `${slot.width}px`,
+                      xs: rel === 0 ? "min(300px, 100vw - 60px)" : "0px",
+                      md: `calc(${slot.width}px * var(--fan))`,
                     },
                     height: "auto",
                     transform: {
                       xs: "translate(-50%, -50%)",
-                      md: `translate(calc(-50% + ${slot.offset}px), -50%)`,
+                      md: `translate(calc(-50% + ${slot.offset}px * var(--fan)), -50%) translateZ(${slot.depth}px) rotateY(${slot.turn}deg)`,
                     },
-                    zIndex: slot.z,
+                    // Mobile only; desktop stacking comes from the 3D depth.
+                    zIndex: { xs: slot.z, md: "auto" },
                     cursor: rel === 0 ? "default" : "pointer",
                     transition: "all 0.5s ease",
                     opacity: { xs: rel === 0 ? 1 : 0, md: 1 },
@@ -172,16 +191,22 @@ const ExploreBuez = () => {
             })}
           </Box>
 
-          {/* Dots */}
+          {/* Dots — on mobile the prev/next arrows sit either side of them */}
           <Box
             sx={{
               display: "flex",
               justifyContent: "center",
               alignItems: "center",
               gap: "10px",
-              mt: "36px",
+              mt: { xs: "24px", md: "36px" },
             }}
           >
+            <CarouselArrowButton
+              direction="prev"
+              onClick={prev}
+              label="Previous screen"
+              sx={{ display: { xs: "inline-flex", md: "none" }, mr: "10px" }}
+            />
             {images.map((_, index) => (
               <Box
                 key={index}
@@ -197,6 +222,12 @@ const ExploreBuez = () => {
                 }}
               />
             ))}
+            <CarouselArrowButton
+              direction="next"
+              onClick={next}
+              label="Next screen"
+              sx={{ display: { xs: "inline-flex", md: "none" }, ml: "10px" }}
+            />
           </Box>
         </Box>
       </Box>

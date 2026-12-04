@@ -2,6 +2,7 @@ import React from "react";
 // MUI Imports
 import { Box, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import Glow from "../../shared/Glow";
 // Icons
 import AwardIcon from "../../assets/christmas/cupIcon.svg";
 import CommunityIcon from "../../assets/community.svg";
@@ -80,24 +81,13 @@ const WhyChooseBuez = () => {
     <Box
       id="whyBuez"
       sx={{
-        background: "#020617",
+        // Transparent (body is #020617) so the page glows show; see shared/Glow.
         pt: { xs: "70px", md: "96px" },
         pb: { xs: "0px", md: "96px" },
         px: { xs: "15px", md: "20px" },
         textAlign: "center",
         position: "relative",
         overflowX: "clip",
-        "&::before": {
-          content: '""',
-          position: "absolute",
-          top: "-754px",
-          left: "-1524px",
-          width: "2750px",
-          height: "2750px",
-          background: "radial-gradient(circle closest-side, rgba(47,128,181,0.28) 0%, rgba(47,128,181,0.12) 35%, rgba(47,128,181,0.04) 60%, rgba(47,128,181,0) 80%)",
-          pointerEvents: "none",
-          display: { xs: "none", md: "block" },
-        },
       }}
     >
       <Box
@@ -149,7 +139,21 @@ const WhyChooseBuez = () => {
             alignItems: "center",
           }}
         >
-          {/* Background Rings */}
+          {/* Figma "Vector 4" inside this section: indigo glow centred just
+              below the phone, behind the rings. */}
+          <Glow
+            width={822}
+            height={469}
+            figmaBlur={500}
+            alpha={0.7}
+            sx={{
+              display: { xs: "none", lg: "block" },
+              top: "calc(50% - 234px + 117px)",
+              left: "calc(50% - 411px - 48px)",
+            }}
+          />
+
+          {/* Background Rings (Figma: 1.8px #F6F8FC at 20%) */}
           <Box
             sx={{
               display: { xs: "none", lg: "block" },
@@ -160,7 +164,7 @@ const WhyChooseBuez = () => {
               width: "1402px",
               height: "1402px",
               borderRadius: "50%",
-              border: "1.8px solid rgba(127,133,153,0.17)",
+              border: "1.8px solid rgba(246,248,252,0.2)",
               pointerEvents: "none",
             }}
           />
@@ -174,7 +178,7 @@ const WhyChooseBuez = () => {
               width: "1102px",
               height: "1102px",
               borderRadius: "50%",
-              border: "1.8px solid rgba(127,133,153,0.17)",
+              border: "1.8px solid rgba(246,248,252,0.2)",
               pointerEvents: "none",
             }}
           />

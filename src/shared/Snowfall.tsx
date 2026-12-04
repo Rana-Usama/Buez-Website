@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { Box } from "@mui/material";
+import { Box, SxProps, Theme } from "@mui/material";
 
 /**
  * Decorative falling-snow layer (Figma "Snowfall • 24s motion").
@@ -26,9 +26,31 @@ type Layer = {
 };
 
 const LAYERS: Layer[] = [
-  { name: "distant", count: 70, size: [2, 3], opacity: [0.15, 0.35], duration: [20, 28], sway: [6, 12] },
-  { name: "middle", count: 46, size: [3, 5], opacity: [0.3, 0.55], duration: [14, 20], sway: [10, 20] },
-  { name: "near", count: 19, size: [5, 7], opacity: [0.5, 0.8], duration: [10, 14], sway: [14, 28] },
+  // Sway is deliberately small — the Figma motion only nudges flakes sideways.
+  {
+    name: "distant",
+    count: 70,
+    size: [2, 3],
+    opacity: [0.15, 0.35],
+    duration: [20, 28],
+    sway: [1, 2],
+  },
+  {
+    name: "middle",
+    count: 46,
+    size: [3, 5],
+    opacity: [0.3, 0.55],
+    duration: [14, 20],
+    sway: [1.5, 3],
+  },
+  {
+    name: "near",
+    count: 19,
+    size: [5, 7],
+    opacity: [0.5, 0.8],
+    duration: [10, 14],
+    sway: [2, 4],
+  },
 ];
 
 // mulberry32 — tiny deterministic PRNG
@@ -47,9 +69,26 @@ type Props = {
   seed?: number;
   color?: string;
   zIndex?: number;
+  /** Multiplier on flake diameter (pricing/footer want bigger flakes than the defaults). */
+  sizeScale?: number;
+  /**
+   * Fade flakes out towards the bottom of the layer, as a % of its height where
+   * the fade starts (footer: snow drifts off the ridge and disappears midway).
+   */
+  fadeFrom?: number;
+  /** Extra styles for the layer box — typically top/height to limit where snow falls. */
+  sx?: SxProps<Theme>;
 };
 
-const Snowfall = ({ density = 1, seed = 1, color = "#ffffff", zIndex = 0 }: Props) => {
+const Snowfall = ({
+  density = 1,
+  seed = 1,
+  color = "#ffffff",
+  zIndex = 0,
+  sizeScale = 1,
+  fadeFrom,
+  sx,
+}: Props) => {
   const flakes = useMemo(() => {
     const rand = prng(seed);
     const between = ([a, b]: [number, number]) => a + rand() * (b - a);
@@ -60,62 +99,69 @@ const Snowfall = ({ density = 1, seed = 1, color = "#ffffff", zIndex = 0 }: Prop
           key: `${layer.name}-${i}`,
           layer: layer.name,
           left: rand() * 100,
-          size: between(layer.size),
+          size: between(layer.size) * sizeScale,
           opacity: between(layer.opacity),
           duration,
           // Negative delay = flake starts mid-fall, so the field is full on load.
           delay: -rand() * duration,
           sway: between(layer.sway),
-          swayDuration: between([3, 6]),
+          swayDuration: between([6, 10]),
           staticY: rand() * 100,
         };
-      })
+      }),
     );
-  }, [density, seed]);
+  }, [density, seed, sizeScale]);
 
   return (
     <Box
       aria-hidden
-      sx={{
-        position: "absolute",
-        inset: 0,
-        overflow: "hidden",
-        pointerEvents: "none",
-        zIndex,
-        "@keyframes buezSnowFall": {
-          from: { transform: "translate3d(0, -2%, 0)" },
-          to: { transform: "translate3d(0, 102%, 0)" },
-        },
-        "@keyframes buezSnowSway": {
-          "0%, 100%": { transform: "translateX(calc(var(--sway) * -1))" },
-          "50%": { transform: "translateX(var(--sway))" },
-        },
-        "& .flake-col": {
+      sx={[
+        {
           position: "absolute",
-          top: 0,
-          height: "100%",
-          animationName: "buezSnowFall",
-          animationTimingFunction: "linear",
-          animationIterationCount: "infinite",
-          willChange: "transform",
-        },
-        "& .flake": {
-          borderRadius: "50%",
-          background: color,
-          animationName: "buezSnowSway",
-          animationTimingFunction: "ease-in-out",
-          animationIterationCount: "infinite",
-        },
-        // Phones get a lighter field — the distant layer is barely visible there anyway.
-        "& .flake-col.distant": { display: { xs: "none", md: "block" } },
-        "@media (prefers-reduced-motion: reduce)": {
-          "& .flake-col": {
-            animation: "none",
-            transform: "translateY(var(--static-y))",
+          inset: 0,
+          overflow: "hidden",
+          pointerEvents: "none",
+          zIndex,
+          ...(fadeFrom !== undefined && {
+            maskImage: `linear-gradient(to bottom, #000 ${fadeFrom}%, transparent 100%)`,
+            WebkitMaskImage: `linear-gradient(to bottom, #000 ${fadeFrom}%, transparent 100%)`,
+          }),
+          "@keyframes buezSnowFall": {
+            from: { transform: "translate3d(0, -2%, 0)" },
+            to: { transform: "translate3d(0, 102%, 0)" },
           },
-          "& .flake": { animation: "none" },
+          "@keyframes buezSnowSway": {
+            "0%, 100%": { transform: "translateX(calc(var(--sway) * -1))" },
+            "50%": { transform: "translateX(var(--sway))" },
+          },
+          "& .flake-col": {
+            position: "absolute",
+            top: 0,
+            height: "100%",
+            animationName: "buezSnowFall",
+            animationTimingFunction: "linear",
+            animationIterationCount: "infinite",
+            willChange: "transform",
+          },
+          "& .flake": {
+            borderRadius: "50%",
+            background: color,
+            animationName: "buezSnowSway",
+            animationTimingFunction: "ease-in-out",
+            animationIterationCount: "infinite",
+          },
+          // Phones get a lighter field — the distant layer is barely visible there anyway.
+          "& .flake-col.distant": { display: { xs: "none", md: "block" } },
+          "@media (prefers-reduced-motion: reduce)": {
+            "& .flake-col": {
+              animation: "none",
+              transform: "translateY(var(--static-y))",
+            },
+            "& .flake": { animation: "none" },
+          },
         },
-      }}
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
     >
       {flakes.map((f) => (
         <div

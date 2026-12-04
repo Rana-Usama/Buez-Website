@@ -4,7 +4,7 @@ import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import LanguageIcon from "@mui/icons-material/Language";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 // Assets
@@ -13,10 +13,10 @@ import BuezLogo from "../../assets/buez.svg";
 import { GetBetaVersionButton } from "../../shared/GetBetaVersionButton";
 import { PROMO_BAR_HEIGHT } from "../promoBar/PromoBar.component";
 
-// Resting gap below the promo bar (Figma: bar 60px, header at y=90), and the
-// gap from the viewport top once the bar has scrolled away.
+// The promo bar is pinned to the top, so the header always sits a fixed
+// distance below it (Figma: bar 60px, header at y=90). Constant on purpose:
+// a scroll-driven offset made the navbar visibly shift while scrolling.
 const GAP_BELOW_PROMO = 30;
-const STUCK_TOP = 20;
 
 const languages = [
   { code: "en", label: "English", short: "EN" },
@@ -31,26 +31,33 @@ const Header = () => {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const isMdUp = useMediaQuery(theme.breakpoints.up("md"));
-  const [scrollY, setScrollY] = useState(0);
-
-  useEffect(() => {
-    const onScroll = () => setScrollY(window.scrollY);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // The promo bar scrolls with the page; the header rides just below it and
-  // then sticks at STUCK_TOP once the bar is gone.
   const promoHeight = isMdUp ? PROMO_BAR_HEIGHT.md : PROMO_BAR_HEIGHT.xs;
-  const headerTop = Math.max(STUCK_TOP, promoHeight + GAP_BELOW_PROMO - scrollY);
+  const headerTop = promoHeight + GAP_BELOW_PROMO;
 
   const currentLang =
     languages.find((l) => l.code === i18n.resolvedLanguage) ?? languages[0];
 
+  // Switching language while the menu is still animating closed re-renders the
+  // page mid-transition, and MUI repositions the fading menu to the bottom-right
+  // corner for a frame. So the desktop menu closes first and the language is
+  // applied once its exit transition has finished (see TransitionProps below).
+  const pendingLang = useRef<string | null>(null);
+
   const changeLanguage = (code: string) => {
     i18n.changeLanguage(code);
     setLangAnchor(null);
+  };
+
+  const pickLanguageFromMenu = (code: string) => {
+    pendingLang.current = code;
+    setLangAnchor(null);
+  };
+
+  const applyPendingLanguage = () => {
+    if (pendingLang.current) {
+      i18n.changeLanguage(pendingLang.current);
+      pendingLang.current = null;
+    }
   };
 
   const navItems = [
@@ -227,6 +234,7 @@ const Header = () => {
               open={Boolean(langAnchor)}
               onClose={() => setLangAnchor(null)}
               disableScrollLock
+              TransitionProps={{ onExited: applyPendingLanguage }}
               anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
               transformOrigin={{ vertical: "top", horizontal: "right" }}
               slotProps={{
@@ -245,7 +253,7 @@ const Header = () => {
                 <MenuItem
                   key={lang.code}
                   selected={lang.code === currentLang.code}
-                  onClick={() => changeLanguage(lang.code)}
+                  onClick={() => pickLanguageFromMenu(lang.code)}
                   sx={{
                     color: "#ffffff",
                     fontSize: "14px",

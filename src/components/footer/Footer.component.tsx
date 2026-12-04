@@ -65,13 +65,22 @@ const Footer = () => {
         // curve keeps its height at any width.
         // URLs must be quoted: Vite inlines small SVGs as data: URIs that
         // contain quotes/spaces and break an unquoted url().
-        background: `url("${SnowRidge}") center top / max(100%, 1200px) 114px no-repeat, url("${FooterWave}") center top / max(100%, 1200px) 498px no-repeat, linear-gradient(#020617 0 100px, #1A2358 100px)`,
+        background: `url("${SnowRidge}") center top / max(100%, 1200px) 114px no-repeat, url("${FooterWave}") center top / max(100%, 1200px) 498px no-repeat, linear-gradient(transparent 0 100px, #1A2358 100px)`,
         pt: { xs: "120px", md: "140px" },
         pb: { xs: "56px", md: "52px" },
         px: { xs: "20px", md: "40px" },
       }}
     >
-      <Snowfall seed={37} density={0.35} color="#F6FBFF" />
+      {/* Figma "Snow ridge · subtle snowfall": flakes drift down from under the
+          snow ridge and fade out about midway, not across the whole footer. */}
+      <Snowfall
+        seed={37}
+        density={0.18}
+        sizeScale={0.75}
+        color="rgba(246,251,255,0.55)"
+        fadeFrom={35}
+        sx={{ top: "70px", bottom: "auto", height: { xs: "240px", md: "260px" } }}
+      />
       <Box
         sx={{
           maxWidth: "1428px",

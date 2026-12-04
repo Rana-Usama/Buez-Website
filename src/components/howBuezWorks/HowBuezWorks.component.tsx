@@ -4,6 +4,13 @@ import { Box, Typography, IconButton } from "@mui/material";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import { useTranslation } from "react-i18next";
+import Glow from "../../shared/Glow";
+import {
+  CarouselArrowButton,
+  fanSlotSx,
+  relativeSlot,
+  useSwipe,
+} from "../../shared/fanCarousel";
 // Assets
 import Step1Image from "../../assets/christmas/stepPhone1.png";
 import Step2Image from "../../assets/stepPhone2.png";
@@ -46,28 +53,25 @@ const HowBuezWorks = () => {
     setActiveStep((prev) => (prev === steps.length - 1 ? 0 : prev + 1));
   };
 
+  const swipe = useSwipe(handlePrev, handleNext);
+
   return (
     <Box
       sx={{
         position: "relative",
-        background: "#020617",
+        // Transparent (body is #020617) so the page glows show; see shared/Glow.
         overflowX: "clip",
         py: { xs: "70px", md: "96px" },
         px: { xs: "15px", md: "20px" },
         textAlign: "center",
-        "&::after": {
-          content: '""',
-          position: "absolute",
-          bottom: "-1155px",
-          right: "-1313px",
-          width: "2750px",
-          height: "2750px",
-          background:
-            "radial-gradient(circle closest-side, rgba(47,128,181,0.28) 0%, rgba(47,128,181,0.12) 35%, rgba(47,128,181,0.04) 60%, rgba(47,128,181,0) 80%)",
-          pointerEvents: "none",
-        },
       }}
     >
+      {/* Figma Vector 4: left edge, level with the lower half of the coverflow. */}
+      <Glow
+        width={597}
+        height={340}
+        sx={{ display: { xs: "none", md: "block" }, top: "350px", left: "-513px" }}
+      />
       <Box sx={{ position: "relative", zIndex: 1 }}>
         <Typography
           component="h2"
@@ -105,8 +109,9 @@ const HowBuezWorks = () => {
           <IconButton
             onClick={handlePrev}
             sx={{
+              display: { xs: "none", lg: "inline-flex" },
               position: "absolute",
-              left: { xs: "0", md: "-10px" },
+              left: "-10px",
               top: "50%",
               transform: "translateY(-50%)",
               background: "rgba(255, 255, 255, 0.1)",
@@ -124,8 +129,9 @@ const HowBuezWorks = () => {
           <IconButton
             onClick={handleNext}
             sx={{
+              display: { xs: "none", lg: "inline-flex" },
               position: "absolute",
-              right: { xs: "0", md: "-10px" },
+              right: "-10px",
               top: "50%",
               transform: "translateY(-50%)",
               background: "rgba(255, 255, 255, 0.1)",
@@ -192,25 +198,55 @@ const HowBuezWorks = () => {
               </Typography>
             </Box>
 
-            {/* Simple single phone — mobile & tablet only */}
+            {/* Mobile & tablet: the steps as a fan carousel (active phone in
+                the centre, neighbours peeking at the sides), swipeable, with
+                the prev/next arrows and a step counter underneath. */}
             <Box
               sx={{
                 display: { xs: "flex", lg: "none" },
-                justifyContent: "center",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "24px",
                 width: "100%",
               }}
             >
               <Box
-                component="img"
-                src={steps[activeStep].image}
-                alt={steps[activeStep].title}
-                sx={{
-                  width: { xs: "220px", md: "260px" },
-                  height: "auto",
-                  borderRadius: "24px",
-                  boxShadow: "0 20px 50px rgba(0,0,0,0.5)",
-                }}
-              />
+                {...swipe}
+                sx={{ display: "grid", width: "100%", touchAction: "pan-y" }}
+              >
+                {steps.map((step, index) => {
+                  const rel = relativeSlot(index, activeStep, steps.length);
+                  return (
+                    <Box
+                      key={index}
+                      component="img"
+                      src={step.image}
+                      alt={step.title}
+                      onClick={() => setActiveStep(index)}
+                      sx={{
+                        gridColumn: 1,
+                        gridRow: 1,
+                        justifySelf: "center",
+                        alignSelf: "center",
+                        // Leaves ~50px of each neighbour peeking on a 360px phone.
+                        width: { xs: "min(260px, 100vw - 100px)", md: "260px" },
+                        height: "auto",
+                        borderRadius: "24px",
+                        cursor: rel === 0 ? "default" : "pointer",
+                        boxShadow: rel === 0 ? "0 20px 50px rgba(0,0,0,0.5)" : "none",
+                        ...fanSlotSx(rel),
+                      }}
+                    />
+                  );
+                })}
+              </Box>
+              <Box sx={{ display: "flex", alignItems: "center", gap: "20px" }}>
+                <CarouselArrowButton direction="prev" onClick={handlePrev} label="Previous step" />
+                <Typography sx={{ color: "rgba(255,255,255,0.6)", fontSize: "14px", minWidth: "40px" }}>
+                  {activeStep + 1} / {steps.length}
+                </Typography>
+                <CarouselArrowButton direction="next" onClick={handleNext} label="Next step" />
+              </Box>
             </Box>
 
             {/* Fanned stack — desktop only */}
@@ -275,8 +311,10 @@ const HowBuezWorks = () => {
             display: { xs: "none", lg: "flex" },
             justifyContent: "center",
             alignItems: "center",
-            flexWrap: "wrap",
-            width: { xs: "100%", lg: "1199px" },
+            // Never wrap: longer (e.g. German) labels shrink the connectors instead.
+            flexWrap: "nowrap",
+            width: "100%",
+            maxWidth: "1199px",
             height: { lg: "71px" },
             margin: "0 auto",
             mt: { xs: "50px", md: "30px" },
@@ -348,13 +386,14 @@ const HowBuezWorks = () => {
               {index < steps.length - 1 && (
                 <Box
                   sx={{
-                    flex: { xs: "0 0 24px", md: "0 0 52px" },
+                    flex: "0 1 52px",
+                    minWidth: "12px",
                     height: "2px",
                     borderRadius: "1px",
                     background: "#4557B0",
                     opacity: index === activeStep ? 1 : 0.3,
                     transition: "opacity 0.3s ease",
-                    mx: { xs: "10px", md: "20px" },
+                    mx: { lg: "12px", xl: "20px" },
                   }}
                 />
               )}

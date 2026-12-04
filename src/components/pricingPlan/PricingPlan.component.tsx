@@ -23,6 +23,8 @@ import ChristmasTreeImage from "../../assets/christmas/pricingTree.png";
 import TreeIcon from "../../assets/christmas/christmasTree.svg";
 // Shared
 import Snowfall from "../../shared/Snowfall";
+import Glow from "../../shared/Glow";
+import { CarouselArrowButton, singleSlotSx, useSwipe } from "../../shared/fanCarousel";
 
 const GOLD = "#E8B84A";
 
@@ -33,8 +35,30 @@ const PricingPlan = () => {
   const [currency, setCurrency] = useState("CHF");
   const [isOpen, setIsOpen] = useState(false);
 
+  // Mobile: the three cards are a swipeable carousel showing one card at a
+  // time (Christmas first), with arrows + dots below. lg+ ignores all of
+  // this and shows the side-by-side grid.
+  const [activeCard, setActiveCard] = useState(1);
+  const prevCard = () => setActiveCard((a) => (a + 2) % 3);
+  const nextCard = () => setActiveCard((a) => (a + 1) % 3);
+  const swipe = useSwipe(prevCard, nextCard);
+  // xs only: the shared one-at-a-time change (same as ExploreBuez on
+  // mobile); lg+ resets everything for the side-by-side grid.
+  const cardFanSx = (index: number, mdZIndex: number | "auto" = "auto") => {
+    const slot = singleSlotSx(index === activeCard);
+    return {
+      justifySelf: { xs: "center", md: "auto" },
+      transform: { xs: slot.transform, md: "none" },
+      opacity: { xs: slot.opacity, md: 1 },
+      visibility: { xs: slot.visibility, md: "visible" },
+      zIndex: { xs: slot.zIndex, md: mdZIndex },
+      transition: { xs: slot.transition, md: "none" },
+    };
+  };
+
   // christmasFirst / christmasAfter: Christmas Yearly first-year and renewal
-  // prices. TODO: USD/EUR are placeholders mirroring CHF until confirmed.
+  // prices. USD/EUR reuse the CHF numbers (only the currency label changes),
+  // per the owner, until real USD/EUR prices are confirmed.
   const pricingData: any = {
     CHF: { type: "CHF", intro: "3.90", monthly: "7.90", christmasFirst: "59", christmasAfter: "79", symbol: "CHF" },
     USD: { type: "USD", intro: "4.90", monthly: "9.50", christmasFirst: "59", christmasAfter: "79", symbol: "$" },
@@ -148,14 +172,14 @@ const PricingPlan = () => {
         sx={{
           flex: 1,
           background: highlight ? "rgba(69,87,176,0.2)" : "rgba(255,255,255,0.05)",
-          padding: "12px 0 14px",
+          padding: "12px 4px 14px",
           textAlign: "center",
         }}
       >
         <Typography sx={{ color: "rgba(255,255,255,0.6)", fontSize: "12px" }}>
           {label}
         </Typography>
-        <Typography sx={{ color: "#ffffff", fontSize: "14px", fontWeight: 600, mt: "4px" }}>
+        <Typography sx={{ color: "#ffffff", fontSize: { xs: "14px", md: "12px", lg: "14px" }, fontWeight: 600, mt: "4px", whiteSpace: "nowrap" }}>
           {symbol} {price}{" "}
           <Box
             component="span"
@@ -240,16 +264,24 @@ const PricingPlan = () => {
     </>
   );
 
+  // From lg up the cards scale with the viewport (Figma: the three cards take
+  // ~74% of the 1440 frame; a touch more below that so titles + badges fit) so the snowman + tree keep their margins beside
+  // the cards on narrower desktops instead of disappearing behind them.
   const sideCardSx = {
-    width: { xs: "100%", md: "354px" },
-    maxWidth: { xs: "400px", md: "354px" },
+    // 900–1199px: narrower so all three fit (continuous with lg at 1200).
+    width: { xs: "100%", md: "min(calc((100vw - 60px) * 0.32), 320px)", lg: "clamp(320px, 25.6vw, 354px)" },
+    maxWidth: { xs: "400px", md: "min(calc((100vw - 60px) * 0.32), 320px)", lg: "clamp(320px, 25.6vw, 354px)" },
     minHeight: { md: "575px" },
-    background: "rgba(255,255,255,0.05)",
+    // Dark navy base under the white tint (Figma). Radial so it is solid at
+    // the top centre and turns slightly see-through towards the bottom and
+    // sides, letting the snowbanks / tree show faintly through the edges.
+    background:
+      "linear-gradient(rgba(255,255,255,0.05), rgba(255,255,255,0.05)), radial-gradient(ellipse 85% 100% at 50% 0%, rgba(10,15,38,0.85) 55%, rgba(10,15,38,0.55) 100%)",
     borderRadius: "16px",
     border: "1px solid rgba(255,255,255,0.1)",
     backdropFilter: "blur(12px)",
     textAlign: "left",
-    padding: "28px 26px",
+    padding: { xs: "28px 26px", md: "24px 16px", lg: "28px 26px" },
     display: "flex",
     flexDirection: "column",
   } as const;
@@ -258,27 +290,25 @@ const PricingPlan = () => {
     <Box
       id="pricing"
       sx={{
-        background: "#020617",
-        pb: { xs: "70px", md: "96px" },
+        // Transparent (body is #020617) so the page glows show; see shared/Glow.
+        // Figma: the cards run to the section's bottom edge so the snowbanks,
+        // snowman and tree sit level with the bottom of the cards.
+        // Below lg the cards fill the width, so the snowman + tree stand in
+        // this extra space under the cards instead of beside them.
+        pb: { xs: "150px", md: "190px", lg: "0px" },
         pt: { xs: "70px", md: "88px" },
         px: { xs: "15px", md: "20px" },
         textAlign: "center",
         overflowX: "clip", // keep vertical overflow visible for dropdown
         position: "relative",
-        "&::before": {
-          content: '""',
-          position: "absolute",
-          top: "-774px",
-          right: "-1282px",
-          width: "2496px",
-          height: "2581px",
-          background:
-            "radial-gradient(circle closest-side, rgba(47,128,181,0.28) 0%, rgba(47,128,181,0.12) 35%, rgba(47,128,181,0.04) 60%, rgba(47,128,181,0) 80%)",
-          pointerEvents: "none",
-          display: { xs: "none", md: "block" },
-        },
       }}
     >
+      {/* Figma Vector 5: right edge, level with the cards. */}
+      <Glow
+        width={597}
+        height={471}
+        sx={{ display: { xs: "none", md: "block" }, top: "330px", right: "-330px" }}
+      />
       {/* Christmas backdrop: snowbanks along the bottom, snowmen + tree in the
           lower corners (wide screens only — they'd sit behind the cards
           otherwise), and falling snow over everything except the cards. */}
@@ -291,6 +321,19 @@ const PricingPlan = () => {
           pointerEvents: "none",
         }}
       >
+        {/* Navy shadow the snow melts into; reaches solid rgb(22,28,72) at the
+            section edge, which is exactly where ExploreBuez's top fade starts. */}
+        <Box
+          sx={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: { xs: "30px", md: "110px" },
+            background:
+              "linear-gradient(to bottom, rgba(22,28,72,0) 0%, rgba(22,28,72,0.7) 55%, rgb(22,28,72) 100%)",
+          }}
+        />
         <Box
           sx={{
             position: "absolute",
@@ -298,23 +341,40 @@ const PricingPlan = () => {
             right: 0,
             bottom: 0,
             height: { xs: "320px", md: "652px" },
+            // Bottom edge of the snow fades out (no hard cut) into the shadow above.
+            maskImage: {
+              xs: "linear-gradient(to bottom, #000 calc(100% - 14px), transparent 100%)",
+              md: "linear-gradient(to bottom, #000 calc(100% - 44px), transparent 100%)",
+            },
+            WebkitMaskImage: {
+              xs: "linear-gradient(to bottom, #000 calc(100% - 14px), transparent 100%)",
+              md: "linear-gradient(to bottom, #000 calc(100% - 44px), transparent 100%)",
+            },
             backgroundImage: `url("${PricingSkyImage}")`,
             backgroundRepeat: "no-repeat",
             backgroundPosition: "center bottom",
-            backgroundSize: { xs: "auto 100%", md: "max(100%, 1440px) auto" },
+            // Scale with the viewport (not crop): below 1440px a cropped image
+            // pushed the tall outer banks in under the cards and washed them out.
+            // Phones: 180% wide so the side banks stay in view (auto-height
+            // cropped them away, leaving only a plain white strip).
+            backgroundSize: { xs: "180% auto", md: "100% auto" },
           }}
         />
+        {/* Snowman + tree peek in from the lower corners (Figma, 1440 frame:
+            snowman 400px at x=-186, tree 446px at right -212). Below 1440px
+            they shrink in proportion to the viewport, like the snowbanks, so
+            they keep to the margins beside the cards. Below lg (phones,
+            tablets, small laptops) they are fixed sizes standing in the extra
+            bottom padding under the stacked / full-width cards. */}
         <Box
           component="img"
           src={SnowmanImage}
           alt=""
           sx={{
-            display: "none",
-            "@media (min-width: 1360px)": { display: "block" },
             position: "absolute",
-            left: "-186px",
-            bottom: "18px",
-            width: "400px",
+            left: { xs: "-50px", md: "-70px", lg: "max(-12.92vw, -186px)" },
+            bottom: { xs: "12px", md: "16px", lg: "calc(16px + min(1.25vw, 18px))" },
+            width: { xs: "170px", md: "250px", lg: "min(27.78vw, 400px)" },
             height: "auto",
           }}
         />
@@ -323,16 +383,21 @@ const PricingPlan = () => {
           src={ChristmasTreeImage}
           alt=""
           sx={{
-            display: "none",
-            "@media (min-width: 1360px)": { display: "block" },
             position: "absolute",
-            right: "-212px",
-            bottom: 0,
-            width: "446px",
+            right: { xs: "-55px", md: "-80px", lg: "max(-14.72vw, -212px)" },
+            bottom: { xs: "4px", md: "6px", lg: "16px" },
+            width: { xs: "185px", md: "270px", lg: "min(30.97vw, 446px)" },
             height: "auto",
           }}
         />
-        <Snowfall seed={23} />
+        {/* Figma: a gentle, sparse, dim snowfall that starts below the subtitle. */}
+        <Snowfall
+          seed={23}
+          density={0.45}
+          sizeScale={0.85}
+          color="rgba(255,255,255,0.6)"
+          sx={{ top: { xs: "200px", md: "190px" } }}
+        />
       </Box>
 
       <Typography
@@ -408,12 +473,16 @@ const PricingPlan = () => {
               </Typography>
               <Box
                 sx={{
+                  // flex (not block) so the inline img has no baseline gap
+                  // and stays vertically centred with the label.
+                  display: "flex",
+                  alignItems: "center",
                   color: "white",
                   transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
                   transition: "transform 0.3s",
                 }}
               >
-                <Box component="img" src={ArrowDownIcon} alt="Arrow Down" />
+                <Box component="img" src={ArrowDownIcon} alt="" sx={{ display: "block" }} />
               </Box>
             </Box>
 
@@ -497,26 +566,50 @@ const PricingPlan = () => {
       </Box>
 
       {/* Pricing Cards */}
+      {/* lg+: a 3-column grid. Both side cards sit in the middle row and
+          stretch to the taller one, so they are always the same height
+          whatever the language / width. The Christmas card spans all three
+          rows and stretches across them; the outer rows are at least 20px,
+          so it is always at least 20px taller than the side cards at the top
+          and bottom (the 1fr rows absorb any extra so the sides don't grow). */}
+      {/* xs: one grid cell holding all three cards (fan carousel), so the
+          cell is as tall as the tallest card and side cards stretch to it. */}
       <Box
+        {...swipe}
         sx={{
-          display: "flex",
-          flexDirection: { xs: "column", md: "row" },
+          display: "grid",
+          touchAction: { xs: "pan-y", md: "auto" },
+          gridTemplateColumns: { xs: "100%", md: "auto auto auto" },
+          gridTemplateRows: { xs: "auto", md: "minmax(20px, 1fr) auto minmax(20px, 1fr)" },
           maxWidth: "1080px",
           margin: "0 auto",
           justifyContent: "center",
           alignItems: "center",
-          gap: { xs: "24px", md: 0 },
+          gap: 0,
           position: "relative",
           zIndex: 1,
         }}
       >
         {/* Card 1 — Founder Phase */}
-        <Box sx={sideCardSx}>
+        {/* Side by side (lg+), only the outer corners are rounded; the edge that meets the middle card is square. */}
+        <Box
+          onClick={() => setActiveCard(0)}
+          sx={{
+            ...sideCardSx,
+            borderRadius: { xs: "16px", md: "16px 0 0 16px" },
+            gridColumn: { xs: 1, md: 1 },
+            gridRow: { xs: 1, md: 2 },
+            alignSelf: "stretch",
+            ...cardFanSx(0),
+          }}
+        >
           <Box
             sx={{
               display: "flex",
+              flexWrap: "wrap",
               alignItems: "center",
               justifyContent: "space-between",
+              gap: "8px",
             }}
           >
             <Typography
@@ -552,7 +645,7 @@ const PricingPlan = () => {
             }}
           >
             <Typography
-              sx={{ color: "#ffffff", fontSize: "36px", fontWeight: 600, lineHeight: 1 }}
+              sx={{ color: "#ffffff", fontSize: { xs: "36px", md: "28px", lg: "36px" }, fontWeight: 600, lineHeight: 1, whiteSpace: "nowrap" }}
             >
               {symbol} 0
             </Typography>
@@ -684,27 +777,32 @@ const PricingPlan = () => {
 
         {/* Card 2 — Christmas Yearly (campaign, highlighted) */}
         <Box
+          onClick={() => setActiveCard(1)}
           sx={{
-            width: { xs: "100%", md: "372px" },
-            maxWidth: { xs: "400px", md: "372px" },
+            gridColumn: { xs: 1, md: 2 },
+            gridRow: { xs: 1, md: "1 / 4" },
+            alignSelf: "stretch",
+            width: { xs: "100%", md: "min(calc((100vw - 60px) * 0.34), 336px)", lg: "clamp(336px, 26.6vw, 372px)" },
+            maxWidth: { xs: "400px", md: "min(calc((100vw - 60px) * 0.34), 336px)", lg: "clamp(336px, 26.6vw, 372px)" },
             minHeight: { md: "610px" },
             background:
-              "linear-gradient(179.97deg, rgba(84, 97, 112, 0.5) 0%, rgba(13, 0, 48, 0.2) 99.97%)",
+              "linear-gradient(179.97deg, rgba(84, 97, 112, 0.5) 0%, rgba(13, 0, 48, 0.2) 99.97%), radial-gradient(ellipse 85% 100% at 50% 0%, rgba(10,12,38,0.78) 55%, rgba(10,12,38,0.5) 100%)",
             borderRadius: "16px",
             border: "1px solid rgba(255,255,255,0.15)",
             backdropFilter: "blur(12px)",
             textAlign: "left",
-            padding: "28px 26px",
+            padding: { xs: "28px 26px", md: "24px 16px", lg: "28px 26px" },
             display: "flex",
             flexDirection: "column",
             position: "relative",
-            zIndex: 1,
+            ...cardFanSx(1, 1),
           }}
         >
           <Box
             sx={{
               display: "flex",
               alignItems: "center",
+              flexWrap: "wrap",
               justifyContent: "space-between",
               gap: "8px",
             }}
@@ -737,7 +835,7 @@ const PricingPlan = () => {
 
           <Box sx={{ display: "flex", alignItems: "baseline", gap: "8px", mt: "24px" }}>
             <Typography
-              sx={{ color: "#ffffff", fontSize: "36px", fontWeight: 600, lineHeight: 1 }}
+              sx={{ color: "#ffffff", fontSize: { xs: "36px", md: "28px", lg: "36px" }, fontWeight: 600, lineHeight: 1, whiteSpace: "nowrap" }}
             >
               {symbol} {currentPricing.christmasFirst}
             </Typography>
@@ -780,12 +878,24 @@ const PricingPlan = () => {
         </Box>
 
         {/* Card 3 — Standard Plan */}
-        <Box sx={sideCardSx}>
+        <Box
+          onClick={() => setActiveCard(2)}
+          sx={{
+            ...sideCardSx,
+            borderRadius: { xs: "16px", md: "0 16px 16px 0" },
+            gridColumn: { xs: 1, md: 3 },
+            gridRow: { xs: 1, md: 2 },
+            alignSelf: "stretch",
+            ...cardFanSx(2),
+          }}
+        >
           <Box
             sx={{
               display: "flex",
+              flexWrap: "wrap",
               alignItems: "center",
               justifyContent: "space-between",
+              gap: "8px",
             }}
           >
             <Typography
@@ -812,7 +922,7 @@ const PricingPlan = () => {
 
           <Box sx={{ display: "flex", alignItems: "baseline", gap: "8px", mt: "28px" }}>
             <Typography
-              sx={{ color: "#ffffff", fontSize: "36px", fontWeight: 600, lineHeight: 1 }}
+              sx={{ color: "#ffffff", fontSize: { xs: "36px", md: "28px", lg: "36px" }, fontWeight: 600, lineHeight: 1, whiteSpace: "nowrap" }}
             >
               {symbol} {currentPricing.intro}
             </Typography>
@@ -858,6 +968,36 @@ const PricingPlan = () => {
             </Typography>
           </Box>
         </Box>
+      </Box>
+
+      {/* Mobile carousel controls: arrows either side of the three dots */}
+      <Box
+        sx={{
+          display: { xs: "flex", md: "none" },
+          justifyContent: "center",
+          alignItems: "center",
+          gap: "10px",
+          mt: "24px",
+          position: "relative",
+          zIndex: 1,
+        }}
+      >
+        <CarouselArrowButton direction="prev" onClick={prevCard} label="Previous plan" sx={{ mr: "10px" }} />
+        {[0, 1, 2].map((i) => (
+          <Box
+            key={i}
+            onClick={() => setActiveCard(i)}
+            sx={{
+              width: i === activeCard ? "12px" : "8px",
+              height: i === activeCard ? "12px" : "8px",
+              borderRadius: "50%",
+              background: i === activeCard ? "#ffffff" : "rgba(255, 255, 255, 0.3)",
+              cursor: "pointer",
+              transition: "all 0.3s ease",
+            }}
+          />
+        ))}
+        <CarouselArrowButton direction="next" onClick={nextCard} label="Next plan" sx={{ ml: "10px" }} />
       </Box>
     </Box>
   );

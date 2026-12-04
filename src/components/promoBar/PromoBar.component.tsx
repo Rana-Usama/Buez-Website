@@ -15,18 +15,27 @@ const PromoBar = () => {
   const { t } = useTranslation();
   const scrollToSection = useScrollToSection();
 
+  const heightSx = { xs: `${PROMO_BAR_HEIGHT.xs}px`, md: `${PROMO_BAR_HEIGHT.md}px` };
+
   return (
+    // In-flow spacer reserves the bar's height; the bar itself is fixed so it
+    // stays pinned above the (also fixed) header while scrolling.
+    <Box sx={{ height: heightSx }}>
     <Box
       sx={{
         background: "#C8283C",
-        height: { xs: `${PROMO_BAR_HEIGHT.xs}px`, md: `${PROMO_BAR_HEIGHT.md}px` },
+        height: heightSx,
         px: "15px",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         gap: "24px",
-        position: "relative",
-        zIndex: 2,
+        position: "fixed",
+        top: 0,
+        left: 0,
+        right: 0,
+        // Above the header (1100), below MUI drawers/menus (1200+).
+        zIndex: 1101,
       }}
     >
       <Box
@@ -94,6 +103,7 @@ const PromoBar = () => {
           {t("promo.cta")}
         </Box>
       </Box>
+    </Box>
     </Box>
   );
 };
