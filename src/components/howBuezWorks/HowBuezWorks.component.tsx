@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 // MUI Imports
 import { Box, Typography, IconButton } from "@mui/material";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
@@ -34,9 +34,28 @@ const stackStyles = [
   { x: 82, scale: 0.52, blur: 4, opacity: 1.28 },
 ];
 
+// Desktop stack motion. The phone that wraps round never travels across the
+// stack (that crossing, plus z-index flipping mid-move, was the jerk):
+// - forward: the front phone fades out slightly forward ("out"), then
+//   reappears at the back by fading in only ("in", its position jumps while
+//   invisible);
+// - back: the phone due at the front is first parked, invisible, just in front
+//   of the stack ("pre", no transition) and then glides + fades into place.
+// Phones move with transforms only (GPU), never `left`.
+const STACK_MS = 450;
+const EXIT_STYLE = { x: -4, scale: 1.06, blur: 0, opacity: 0 };
+type Wrap = { ids: number[]; stage: "out" | "in" | "pre" } | null;
+
 const HowBuezWorks = () => {
   const { t } = useTranslation();
-  const [activeStep, setActiveStep] = useState(0);
+  const [activeStep, setActiveStepState] = useState(0);
+  const [wrap, setWrap] = useState<Wrap>(null);
+  const timers = useRef<number[]>([]);
+  const clearTimers = () => {
+    timers.current.forEach((id) => window.clearTimeout(id));
+    timers.current = [];
+  };
+  useEffect(() => clearTimers, []);
 
   const steps = stepDefs.map((def) => ({
     label: t(`howItWorks.steps.${def.key}.label`),
@@ -45,13 +64,38 @@ const HowBuezWorks = () => {
     image: def.image,
   }));
 
-  const handlePrev = () => {
-    setActiveStep((prev) => (prev === 0 ? steps.length - 1 : prev - 1));
+  const n = stepDefs.length;
+  const setActiveStep = (target: number, dir?: 1 | -1) => {
+    if (target === activeStep) return;
+    clearTimers();
+    const from = activeStep;
+    const d = dir ?? (target > from ? 1 : -1);
+    if (d === 1) {
+      // Phones that were in front of the new active one go round to the back.
+      const k = (target - from + n) % n;
+      const ids = Array.from({ length: k }, (_, i) => (from + i) % n);
+      setActiveStepState(target);
+      setWrap({ ids, stage: "out" });
+      timers.current.push(
+        window.setTimeout(() => setWrap({ ids, stage: "in" }), STACK_MS),
+        window.setTimeout(() => setWrap(null), STACK_MS * 2)
+      );
+    } else {
+      // Phones coming round to the front enter from just in front of the stack.
+      const k = (from - target + n) % n;
+      const ids = Array.from({ length: k }, (_, i) => (target + i) % n);
+      setWrap({ ids, stage: "pre" });
+      timers.current.push(
+        window.setTimeout(() => {
+          setActiveStepState(target);
+          setWrap(null);
+        }, 30)
+      );
+    }
   };
 
-  const handleNext = () => {
-    setActiveStep((prev) => (prev === steps.length - 1 ? 0 : prev + 1));
-  };
+  const handlePrev = () => setActiveStep((activeStep - 1 + n) % n, -1);
+  const handleNext = () => setActiveStep((activeStep + 1) % n, 1);
 
   const swipe = useSwipe(handlePrev, handleNext);
 
@@ -263,42 +307,53 @@ const HowBuezWorks = () => {
               }}
             >
               {steps.map((step, index) => {
-                const offset =
-                  (index - activeStep + steps.length) % steps.length;
-                const style = stackStyles[offset];
+                const offset = (index - activeStep + n) % n;
+                const wrapping = wrap?.ids.includes(index) ? wrap.stage : null;
+                const style =
+                  wrapping === "out" || wrapping === "pre" ? EXIT_STYLE : stackStyles[offset];
+                const ease = `${STACK_MS}ms ease`;
+                const transition =
+                  wrapping === "pre"
+                    ? "none"
+                    : wrapping === "in"
+                      ? `opacity ${ease}`
+                      : `transform ${ease}, opacity ${ease}, filter ${ease}`;
                 return (
+                  // Outer layer: horizontal slot (translateX % of the stack
+                  // width); inner image: scale + blur.
                   <Box
                     key={index}
-                    component="img"
-                    src={step.image}
-                    alt={step.title}
                     sx={{
                       position: "absolute",
-                      top: "50%",
-                      left: {
-                        xs: "50%",
-                        lg: `${style.x}%`,
-                      },
-                      width: { xs: "200px", md: "240px", lg: "260px" },
-                      height: "auto",
-                      transform: {
-                        xs: "translate(-50%, -50%)",
-                        lg: `translateY(-50%) scale(${style.scale})`,
-                      },
-                      transformOrigin: "left center",
-                      filter: { xs: "none", lg: `blur(${style.blur}px)` },
-                      opacity: {
-                        xs: offset === 0 ? 1 : 0,
-                        lg: style.opacity,
-                      },
-                      pointerEvents: offset === 0 ? "auto" : "none",
-                      transition: "all 0.4s ease",
-                      zIndex: 5 - offset,
-                      borderRadius: "24px",
-                      boxShadow:
-                        offset === 0 ? "0 20px 50px rgba(0,0,0,0.5)" : "none",
+                      inset: 0,
+                      pointerEvents: "none",
+                      transform: `translateX(${style.x}%)`,
+                      opacity: Math.min(style.opacity, 1),
+                      transition,
+                      willChange: "transform, opacity",
+                      zIndex: wrapping === "out" || wrapping === "pre" ? 6 : 5 - offset,
                     }}
-                  />
+                  >
+                    <Box
+                      component="img"
+                      src={step.image}
+                      alt={step.title}
+                      sx={{
+                        position: "absolute",
+                        top: "50%",
+                        left: 0,
+                        width: "260px",
+                        height: "auto",
+                        transform: `translateY(-50%) scale(${style.scale})`,
+                        transformOrigin: "left center",
+                        filter: `blur(${style.blur}px)`,
+                        transition,
+                        willChange: "transform, filter",
+                        borderRadius: "24px",
+                        boxShadow: offset === 0 ? "0 20px 50px rgba(0,0,0,0.5)" : "none",
+                      }}
+                    />
+                  </Box>
                 );
               })}
             </Box>
