@@ -5,10 +5,7 @@ import emailjs from "emailjs-com";
 import { useTranslation, Trans } from "react-i18next";
 // Assets
 import BuezIcon from "../../assets/buez.svg";
-import FacebookIcon from "../../assets/facebook.svg";
 import InstagramIcon from "../../assets/instagram.svg";
-import TwitterIcon from "../../assets/twitter.svg";
-import YoutubeIcon from "../../assets/youtube.svg";
 import SendEmailIcon from "../../assets/sendEmail.svg";
 import CopyRightIcon from "../../assets/copyright.svg";
 import SnowRidge from "../../assets/christmas/snowRidge.svg";
@@ -128,112 +125,26 @@ const Footer = () => {
               {t("footer.description")}
             </Typography>
 
-            {/* Social Media Icons */}
-            <Box sx={{ display: "flex", gap: { xs: "20px", md: "41px" }, alignItems: "center" }}>
-              <Link
-                href="https://www.instagram.com/buezapp?igsh=cTV3NDlodzN0MzQ3"
-                target="_blank"
-                rel="noopener noreferrer"
-                sx={{
-                  opacity: 0.8,
-                  transition: "opacity 0.3s ease",
-                  "&:hover": {
-                    opacity: 1,
-                  },
-                }}
-              >
-                <Box
-                  component="img"
-                  src={FacebookIcon}
-                  alt="Facebook"
-                  sx={{ width: "20px", height: "20px" }}
-                />
-              </Link>
-
+            {/* Social: Instagram only (no other accounts yet) */}
+            <Link
+              href="https://www.instagram.com/buezapp?igsh=cTV3NDlodzN0MzQ3"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="BUEZ on Instagram"
+              sx={{
+                display: "inline-flex",
+                opacity: 0.8,
+                transition: "opacity 0.3s ease",
+                "&:hover": { opacity: 1 },
+              }}
+            >
               <Box
-                sx={{
-                  width: "1px",
-                  height: "20px",
-                  background: "rgba(255,255,255,0.3)",
-                }}
+                component="img"
+                src={InstagramIcon}
+                alt="Instagram"
+                sx={{ width: "32px", height: "32px" }}
               />
-
-              <Link
-                href="https://www.instagram.com/buezapp?igsh=cTV3NDlodzN0MzQ3"
-                target="_blank"
-                rel="noopener noreferrer"
-                sx={{
-                  opacity: 0.8,
-                  transition: "opacity 0.3s ease",
-                  "&:hover": {
-                    opacity: 1,
-                  },
-                }}
-              >
-                <Box
-                  component="img"
-                  src={InstagramIcon}
-                  alt="Instagram"
-                  sx={{ width: "20px", height: "20px" }}
-                />
-              </Link>
-
-              <Box
-                sx={{
-                  width: "1px",
-                  height: "20px",
-                  background: "rgba(255,255,255,0.3)",
-                }}
-              />
-
-              <Link
-                href="https://www.instagram.com/buezapp?igsh=cTV3NDlodzN0MzQ3"
-                target="_blank"
-                rel="noopener noreferrer"
-                sx={{
-                  opacity: 0.8,
-                  transition: "opacity 0.3s ease",
-                  "&:hover": {
-                    opacity: 1,
-                  },
-                }}
-              >
-                <Box
-                  component="img"
-                  src={TwitterIcon}
-                  alt="Twitter"
-                  sx={{ width: "20px", height: "20px" }}
-                />
-              </Link>
-
-              <Box
-                sx={{
-                  width: "1px",
-                  height: "20px",
-                  background: "rgba(255,255,255,0.3)",
-                }}
-              />
-
-              <Link
-                href="https://www.instagram.com/buezapp?igsh=cTV3NDlodzN0MzQ3"
-                target="_blank"
-                rel="noopener noreferrer"
-                sx={{
-                  opacity: 0.8,
-                  transition: "opacity 0.3s ease",
-                  "&:hover": {
-                    opacity: 1,
-                  },
-                }}
-              >
-                <Box
-                  component="img"
-                  src={YoutubeIcon}
-                  alt="YouTube"
-                  sx={{ width: "20px", height: "20px" }}
-                />
-              </Link>
-            </Box>
+            </Link>
           </Box>
 
           <Box sx={{ width: { xs: "100%", md: "363px" } }}>
