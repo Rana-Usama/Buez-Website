@@ -8,7 +8,7 @@ import Glow from "../../shared/Glow";
 import { PROMO_BAR_HEIGHT } from "../promoBar/PromoBar.component";
 import { useScrollToSection } from "../../shared/useScrollToSection";
 // Assets
-import HeroPhoneImage from "../../assets/christmas/heroPhone.png";
+import HeroPhoneImage from "../../assets/christmas/heroPhoneNew.png";
 import FounderBadgeImage from "../../assets/christmas/founderBadge3d.png";
 import GiftIcon from "../../assets/christmas/giftIcon.svg";
 import TreeIcon from "../../assets/christmas/treeIcon.svg";

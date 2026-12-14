@@ -10,7 +10,7 @@ import ShareTasksIcon from "../../assets/featureShareTasksNew.png";
 import ProfileRankingIcon from "../../assets/featureProfileRankingNew.png";
 import MultiLanguageIcon from "../../assets/featureMultiLanguage.png";
 import ThemeIcon from "../../assets/featureTheme.png";
-import FounderPhoneImage from "../../assets/founderPhone.png";
+import FounderPhoneImage from "../../assets/christmas/founderPhone.png";
 import LocationPhoneImage from "../../assets/locationPhone.png";
 import ShareTasksPhoneImage from "../../assets/shareTasksPhone.png";
 import ProfileRankingPhoneImage from "../../assets/profileRankingPhone.png";
