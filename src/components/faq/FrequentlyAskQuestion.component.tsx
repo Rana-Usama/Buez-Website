@@ -134,7 +134,7 @@ const FrequentlyAskQuestion = () => {
               >
                 <Typography
                   sx={{
-                    color: expanded === faq.id ? "#E8B84A" : "#F4FFF4",
+                    color: expanded === faq.id ? "#F6F8FC" : "#F4FFF4",
                     transition: "color 0.2s ease",
                     fontSize: "16px",
                     fontWeight: 600,

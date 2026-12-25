@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
+import { scrollToHash } from "./scrollToHash";
 
 /**
  * Same in-page navigation as the Header: scroll when already on `/`, otherwise
@@ -10,7 +11,7 @@ export const useScrollToSection = () => {
 
   return (hash: string) => {
     if (location.pathname === "/") {
-      document.querySelector(hash)?.scrollIntoView({ behavior: "smooth" });
+      scrollToHash(hash);
     } else {
       navigate("/", { state: { scrollTo: hash } });
     }

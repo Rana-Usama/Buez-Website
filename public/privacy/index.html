@@ -1,4 +1,11 @@
 <!DOCTYPE html>
+<!--
+  Standalone legal page, kept as plain HTML so crawlers (incl. Google's OAuth
+  brand review) read the full text without running JS. English is in the
+  markup by default; German is toggled with <html lang="de">.
+  Header / footer mirror PromoBar, Header and Footer components by hand:
+  keep privacy/ and terms/ identical outside <main> when editing.
+-->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -11,101 +18,156 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/legal.css" />
+    <script>
+      // Same language choice as the React site (i18next: localStorage
+      // "buez_lang", then the browser language). Runs before paint.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem("buez_lang"); } catch (e) {}
+        var pick = saved || navigator.language || "en";
+        if (/^de/i.test(pick)) {
+          document.documentElement.lang = "de";
+          document.title = "Datenschutzerklärung — Büez";
+        }
+      })();
+    </script>
   </head>
   <body>
+    <div class="promo">
+      <span class="promo-label"><span data-lang="en">BUEZ CHRISTMAS • 20 DEC - 20 JAN</span><span data-lang="de">BUEZ WEIHNACHTEN • 20. DEZ. – 20. JAN.</span></span>
+      <span class="promo-row">
+        <span class="promo-text"><span data-lang="en">Christmas Yearly, your first year for <b>CHF 59</b> <s>CHF 79</s></span><span data-lang="de">Weihnachts-Jahresabo: 1. Jahr für <b>CHF 59</b> <s>CHF 79</s></span></span>
+        <a class="promo-cta" href="/#pricing"><span data-lang="en">Get the deal</span><span data-lang="de">Zum Angebot</span></a>
+      </span>
+    </div>
+
     <header class="site-header">
       <div class="bar">
         <div class="toolbar">
           <a class="brand" href="/" aria-label="Büez home">
-            <img src="/buez-logo.svg" alt="Büez" />
+            <img src="/buez-logo.svg" alt="BUEZ Logo" />
           </a>
 
           <nav class="nav">
-            <a href="/">HOME</a>
-            <a href="/#about">ABOUT BUEZ</a>
-            <a href="/#ourFeatures">OUR FEATURES</a>
-            <a href="/#whyBuez">WHY BUEZ</a>
-            <a href="/#pricing">PRICING</a>
-            <a href="/#exploreBuez">EXPLORE</a>
+            <a href="/"><span data-lang="en">HOME</span><span data-lang="de">STARTSEITE</span></a>
+            <a href="/#about"><span data-lang="en">ABOUT BUEZ</span><span data-lang="de">ÜBER BUEZ</span></a>
+            <a href="/#ourFeatures"><span data-lang="en">OUR FEATURES</span><span data-lang="de">FUNKTIONEN</span></a>
+            <a href="/#whyBuez"><span data-lang="en">WHY BUEZ</span><span data-lang="de">WARUM BUEZ</span></a>
+            <a href="/#pricing"><span data-lang="en">PRICING</span><span data-lang="de">PREISE</span></a>
+            <a href="/#exploreBuez"><span data-lang="en">EXPLORE</span><span data-lang="de">ENTDECKEN</span></a>
           </nav>
 
-          <a class="cta" href="/apply-beta-access">
-            <img src="/download-app.svg" alt="" aria-hidden="true" />
-            Download App
-          </a>
+          <div class="actions">
+            <div class="lang">
+              <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.08 16zm2.95-8H5.08a7.99 7.99 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>
+                <span class="lang-short"><span data-lang="en">EN</span><span data-lang="de">DE</span></span>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+              </button>
+              <div class="lang-menu" role="menu" hidden>
+                <button type="button" role="menuitem" class="lang-opt" data-code="en">English</button>
+                <button type="button" role="menuitem" class="lang-opt" data-code="de">Deutsch (CH)</button>
+              </div>
+            </div>
+            <a class="cta" href="/#downloadApp">
+              <img src="/download-app.svg" alt="" aria-hidden="true" />
+              <span data-lang="en">Download App</span><span data-lang="de">App herunterladen</span>
+            </a>
+          </div>
+
+          <button class="menu-btn" type="button" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+          </button>
         </div>
       </div>
     </header>
 
+    <div class="menu-backdrop" hidden></div>
+    <aside class="mobile-menu" id="mobile-menu" aria-label="Menu" aria-hidden="true">
+      <div class="mobile-menu-top">
+        <button class="menu-close" type="button" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+      <nav class="mobile-nav">
+        <a href="/"><span data-lang="en">HOME</span><span data-lang="de">STARTSEITE</span></a>
+        <a href="/#about"><span data-lang="en">ABOUT BUEZ</span><span data-lang="de">ÜBER BUEZ</span></a>
+        <a href="/#ourFeatures"><span data-lang="en">OUR FEATURES</span><span data-lang="de">FUNKTIONEN</span></a>
+        <a href="/#whyBuez"><span data-lang="en">WHY BUEZ</span><span data-lang="de">WARUM BUEZ</span></a>
+        <a href="/#pricing"><span data-lang="en">PRICING</span><span data-lang="de">PREISE</span></a>
+        <a href="/#exploreBuez"><span data-lang="en">EXPLORE</span><span data-lang="de">ENTDECKEN</span></a>
+      </nav>
+      <div class="mobile-langs">
+        <button type="button" class="lang-opt" data-code="en">English</button>
+        <button type="button" class="lang-opt" data-code="de">Deutsch (CH)</button>
+      </div>
+      <a class="cta mobile-cta" href="/#downloadApp">
+        <img src="/download-app.svg" alt="" aria-hidden="true" />
+        <span data-lang="en">Download App</span><span data-lang="de">App herunterladen</span>
+      </a>
+    </aside>
+
     <main class="page">
       <div class="container">
-        <div class="content">
+        <div class="content" data-lang="en">
           <span class="chip">Legal</span>
           <h1>Privacy Policy</h1>
           <p class="updated">Last updated: 14 September 2026</p>
 
-          <p>
-            Welcome to our Privacy Policy. Your privacy is critically important
-            to us. This Privacy Policy explains how we collect, use, and protect
-            your personal data when you use the Büez application.
-          </p>
+          <p>Welcome to our Privacy Policy. Your privacy is critically important to us. This Privacy Policy explains how we collect, use, and protect your personal data when you use the Büez application.</p>
 
           <h2>Information We Collect</h2>
-          <p>
-            We collect information that you provide directly to us, such as when
-            you create an account, submit a request, or communicate with
-            customer support. This may include your name, email, phone number,
-            and other relevant details.
-          </p>
+          <p>We collect information that you provide directly to us, such as when you create an account, submit a request, or communicate with customer support. This may include your name, email, phone number, and other relevant details.</p>
 
           <h2>How We Use Your Information</h2>
-          <p>
-            We use the collected information to provide, improve, and
-            personalize our services. This includes processing transactions,
-            sending notifications, ensuring security, and analyzing usage
-            trends.
-          </p>
+          <p>We use the collected information to provide, improve, and personalize our services. This includes processing transactions, sending notifications, ensuring security, and analyzing usage trends.</p>
 
           <h2>Google Account Sign-In</h2>
-          <p>
-            If you choose to sign in with Google, we receive your name, email
-            address, and profile picture from your Google Account. We use this
-            information only to create and authenticate your Büez account. We do
-            not request access to any other Google data, and we do not share
-            this information with third parties for advertising purposes.
-          </p>
+          <p>If you choose to sign in with Google, we receive your name, email address, and profile picture from your Google Account. We use this information only to create and authenticate your Büez account. We do not request access to any other Google data, and we do not share this information with third parties for advertising purposes.</p>
 
           <h2>Data Sharing and Security</h2>
-          <p>
-            We do not sell your personal data to third parties. We may share
-            data with trusted service providers for necessary operations,
-            complying with legal obligations, or ensuring user safety. We
-            implement robust security measures to protect your data.
-          </p>
+          <p>We do not sell your personal data to third parties. We may share data with trusted service providers for necessary operations, complying with legal obligations, or ensuring user safety. We implement robust security measures to protect your data.</p>
 
           <h2>Your Rights</h2>
-          <p>
-            You have the right to access, update, or delete your personal
-            information. You may also opt out of certain data collection
-            practices. Contact us if you have any privacy concerns.
-          </p>
+          <p>You have the right to access, update, or delete your personal information. You may also opt out of certain data collection practices. Contact us if you have any privacy concerns.</p>
 
           <h2>Changes to This Policy</h2>
-          <p>
-            We may update this Privacy Policy from time to time. We encourage
-            you to review it periodically. Continued use of our services after
-            updates constitutes your acceptance of the revised policy.
-          </p>
+          <p>We may update this Privacy Policy from time to time. We encourage you to review it periodically. Continued use of our services after updates constitutes your acceptance of the revised policy.</p>
 
           <h2>Contact Us</h2>
-          <p>
-            If you have any questions about this Privacy Policy, please contact
-            us at <a href="mailto:info@buezapp.com">info@buezapp.com</a>.
-          </p>
+          <p>If you have any questions about this Privacy Policy, please contact us at <a href="mailto:info@buezapp.com">info@buezapp.com</a>.</p>
+        </div>
+        <div class="content" data-lang="de" lang="de">
+          <span class="chip">Rechtliches</span>
+          <h1>Datenschutzerklärung</h1>
+          <p class="updated">Zuletzt aktualisiert: 14. September 2026</p>
+
+          <p>Willkommen bei unserer Datenschutzerklärung. Der Schutz deiner Privatsphäre ist uns äusserst wichtig. Diese Datenschutzerklärung erläutert, wie wir deine personenbezogenen Daten erheben, verwenden und schützen, wenn du die Büez-App nutzt.</p>
+
+          <h2>Welche Daten wir erheben</h2>
+          <p>Wir erheben Informationen, die du uns direkt zur Verfügung stellst, zum Beispiel wenn du ein Konto erstellst, eine Anfrage stellst oder mit unserem Kundensupport kommunizierst. Dazu können dein Name, deine E-Mail-Adresse, deine Telefonnummer und weitere relevante Angaben gehören.</p>
+
+          <h2>Wie wir deine Daten verwenden</h2>
+          <p>Wir verwenden die erhobenen Informationen, um unsere Dienste bereitzustellen, zu verbessern und zu personalisieren. Dazu gehören die Abwicklung von Transaktionen, das Versenden von Benachrichtigungen, die Gewährleistung der Sicherheit und die Analyse von Nutzungstrends.</p>
+
+          <h2>Anmeldung mit Google-Konto</h2>
+          <p>Wenn du dich mit Google anmeldest, erhalten wir deinen Namen, deine E-Mail-Adresse und dein Profilbild aus deinem Google-Konto. Wir verwenden diese Informationen ausschliesslich, um dein Büez-Konto zu erstellen und dich zu authentifizieren. Wir fordern keinen Zugriff auf andere Google-Daten an und geben diese Informationen nicht zu Werbezwecken an Dritte weiter.</p>
+
+          <h2>Weitergabe und Sicherheit der Daten</h2>
+          <p>Wir verkaufen deine personenbezogenen Daten nicht an Dritte. Wir können Daten an vertrauenswürdige Dienstleister weitergeben, soweit dies für den Betrieb notwendig ist, zur Erfüllung gesetzlicher Pflichten oder zum Schutz unserer Nutzerinnen und Nutzer. Wir setzen umfassende Sicherheitsmassnahmen ein, um deine Daten zu schützen.</p>
+
+          <h2>Deine Rechte</h2>
+          <p>Du hast das Recht, deine personenbezogenen Daten einzusehen, zu aktualisieren oder löschen zu lassen. Ausserdem kannst du bestimmten Formen der Datenerhebung widersprechen. Kontaktiere uns, wenn du Fragen oder Bedenken zum Datenschutz hast.</p>
+
+          <h2>Änderungen dieser Datenschutzerklärung</h2>
+          <p>Wir können diese Datenschutzerklärung von Zeit zu Zeit aktualisieren. Wir empfehlen dir, sie regelmässig zu lesen. Wenn du unsere Dienste nach einer Aktualisierung weiter nutzt, gilt dies als Zustimmung zur überarbeiteten Fassung.</p>
+
+          <h2>Kontakt</h2>
+          <p>Wenn du Fragen zu dieser Datenschutzerklärung hast, kontaktiere uns bitte unter <a href="mailto:info@buezapp.com">info@buezapp.com</a>.</p>
         </div>
       </div>
     </main>
@@ -114,30 +176,19 @@
       <div class="footer-inner">
         <div class="footer-top">
           <div>
-            <img class="footer-logo" src="/buez-logo.svg" alt="Büez" />
-            <p class="footer-about">
-              More than just an app — BUEZ connects communities, empowers
-              individuals, and turns everyday tasks into opportunities to
-              collaborate and grow together.
-            </p>
-            <div class="socials">
-              <a href="https://www.instagram.com/buezapp?igsh=cTV3NDlodzN0MzQ3" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><img src="/social/facebook.svg" alt="Facebook" /></a>
-              <span class="rule"></span>
-              <a href="https://www.instagram.com/buezapp?igsh=cTV3NDlodzN0MzQ3" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="/social/instagram.svg" alt="Instagram" /></a>
-              <span class="rule"></span>
-              <a href="https://www.instagram.com/buezapp?igsh=cTV3NDlodzN0MzQ3" target="_blank" rel="noopener noreferrer" aria-label="Twitter"><img src="/social/twitter.svg" alt="Twitter" /></a>
-              <span class="rule"></span>
-              <a href="https://www.instagram.com/buezapp?igsh=cTV3NDlodzN0MzQ3" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><img src="/social/youtube.svg" alt="YouTube" /></a>
-            </div>
+            <img class="footer-logo" src="/buez-logo.svg" alt="BUEZ Logo" />
+            <p class="footer-about"><span data-lang="en">More than just an app — BUEZ connects communities, empowers individuals, and turns everyday tasks into opportunities to collaborate and grow together.</span><span data-lang="de">Mehr als nur eine App — BUEZ verbindet Communities, stärkt Einzelpersonen und macht alltägliche Aufgaben zu Gelegenheiten, gemeinsam zusammenzuarbeiten und zu wachsen.</span></p>
+            <a class="instagram" href="https://www.instagram.com/buezapp?igsh=cTV3NDlodzN0MzQ3" target="_blank" rel="noopener noreferrer" aria-label="BUEZ on Instagram"><img src="/social/instagram.svg" alt="Instagram" /></a>
           </div>
 
-          <div>
-            <p class="connect-title">LET'S CONNECT</p>
-            <p class="connect-text">
-              Questions, ideas, or just want to say hi?<br />We're always here
-              to chat.
-            </p>
-            <a class="connect-mail" href="mailto:info@buezapp.com">info@buezapp.com</a>
+          <div class="connect">
+            <p class="connect-title"><span data-lang="en">LET'S CONNECT</span><span data-lang="de">KONTAKT AUFNEHMEN</span></p>
+            <p class="connect-text"><span data-lang="en">Questions, ideas, or just want to say hi?<br />We're always here to chat.</span><span data-lang="de">Fragen, Ideen oder einfach nur Hallo sagen?<br />Wir sind immer für einen Chat da.</span></p>
+            <form class="connect-form" novalidate>
+              <input type="email" name="email" placeholder="Your email address" aria-label="Your email address" autocomplete="email" />
+              <button type="submit" aria-label="Send"><img src="/social/sendEmail.svg" alt="" /></button>
+            </form>
+            <p class="connect-status" aria-live="polite"></p>
           </div>
         </div>
 
@@ -145,13 +196,129 @@
 
         <div class="footer-bottom">
           <div class="legal-links">
-            <a href="/privacy" aria-current="page">Privacy Policy</a>
-            <a href="/terms">Terms &amp; Conditions</a>
+            <a href="/privacy" aria-current="page"><span data-lang="en">Privacy Policy</span><span data-lang="de">Datenschutzerklärung</span></a>
+            <span class="legal-rule"></span>
+            <a href="/terms"><span data-lang="en">Terms &amp; Conditions</span><span data-lang="de">Allgemeine Geschäftsbedingungen</span></a>
           </div>
-          <p class="copyright">© 2026 Büez Solution. All Rights Reserved.</p>
-          <p class="credit">Jeyaraja Design &amp; Development</p>
+          <p class="copyright"><img src="/social/copyright.svg" alt="" /><span data-lang="en">2026 Büez Solution. All Rights Reserved.</span><span data-lang="de">2026 Büez Solution. Alle Rechte vorbehalten.</span></p>
+          <p class="credit"><span data-lang="en">Jeyaraja Design &amp; Development</span><span data-lang="de">Jeyaraja Design &amp; Development</span></p>
         </div>
       </div>
     </footer>
+
+    <script>
+      (function () {
+        var html = document.documentElement;
+        var TITLES = { en: "Privacy Policy — Büez", de: "Datenschutzerklärung — Büez" };
+        var TEXT = {
+          en: { placeholder: "Your email address", sent: "Thanks! We've received your email — we'll be in touch.", error: "Please enter a valid email address and try again." },
+          de: { placeholder: "Deine E-Mail-Adresse", sent: "Danke! Wir haben deine E-Mail erhalten — wir melden uns.", error: "Bitte gib eine gültige E-Mail-Adresse ein und versuche es erneut." }
+        };
+        var lang = function () { return html.lang === "de" ? "de" : "en"; };
+        var input = document.querySelector(".connect-form input");
+        var status = document.querySelector(".connect-status");
+        var lastStatus = null;
+
+        function applyLang() {
+          var l = lang();
+          document.title = TITLES[l];
+          input.placeholder = TEXT[l].placeholder;
+          input.setAttribute("aria-label", TEXT[l].placeholder);
+          if (lastStatus) status.textContent = TEXT[l][lastStatus];
+        }
+
+        function setLang(code) {
+          html.lang = code;
+          try { localStorage.setItem("buez_lang", code); } catch (e) {}
+          applyLang();
+        }
+
+        // Desktop language dropdown
+        var langBtn = document.querySelector(".lang-btn");
+        var langMenu = document.querySelector(".lang-menu");
+        function setMenu(open) {
+          langMenu.hidden = !open;
+          langBtn.setAttribute("aria-expanded", String(open));
+        }
+        langBtn.addEventListener("click", function (e) { e.stopPropagation(); setMenu(langMenu.hidden); });
+        document.addEventListener("click", function () { setMenu(false); });
+
+        // Mobile drawer
+        var menu = document.getElementById("mobile-menu");
+        var backdrop = document.querySelector(".menu-backdrop");
+        var openBtn = document.querySelector(".menu-btn");
+        function setOpen(open) {
+          menu.classList.toggle("open", open);
+          backdrop.hidden = !open;
+          menu.setAttribute("aria-hidden", String(!open));
+          openBtn.setAttribute("aria-expanded", String(open));
+          document.body.style.overflow = open ? "hidden" : "";
+        }
+        openBtn.addEventListener("click", function () { setOpen(true); });
+        document.querySelector(".menu-close").addEventListener("click", function () { setOpen(false); });
+        backdrop.addEventListener("click", function () { setOpen(false); });
+        menu.addEventListener("click", function (e) { if (e.target.closest("a")) setOpen(false); });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") { setOpen(false); setMenu(false); }
+        });
+
+        // Language options (dropdown + drawer); both close what they're in
+        Array.prototype.forEach.call(document.querySelectorAll(".lang-opt"), function (b) {
+          b.addEventListener("click", function () {
+            setLang(b.getAttribute("data-code"));
+            setMenu(false);
+            setOpen(false);
+          });
+        });
+
+        // Footer "Let's connect": same EmailJS template as Footer.component.tsx.
+        // The %%…%% values are filled in from .env by vite.config.js.
+        var EMAILJS = {
+          service_id: "%%VITE_EMAILJS_SERVICE_ID%%",
+          template_id: "%%VITE_EMAILJS_TEMPLATE_ID%%",
+          user_id: "%%VITE_EMAILJS_PUBLIC_KEY%%"
+        };
+        var form = document.querySelector(".connect-form");
+        var sendBtn = form.querySelector("button");
+        function show(kind) {
+          lastStatus = kind;
+          status.className = "connect-status" + (kind ? " " + kind : "");
+          status.textContent = kind ? TEXT[lang()][kind] : "";
+        }
+        input.addEventListener("input", function () { if (lastStatus) show(null); });
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var email = input.value.trim();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { show("error"); return; }
+          input.disabled = sendBtn.disabled = true;
+          fetch("https://api.emailjs.com/api/v1.0/email/send", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              service_id: EMAILJS.service_id,
+              template_id: EMAILJS.template_id,
+              user_id: EMAILJS.user_id,
+              template_params: {
+                fullName: "Let's Connect (website footer)",
+                email: email,
+                deviceModel: "N/A — footer contact request for info@buezapp.com"
+              }
+            })
+          })
+            .then(function (res) {
+              if (!res.ok) throw new Error("EmailJS " + res.status);
+              input.value = "";
+              show("sent");
+            })
+            .catch(function (err) {
+              console.error("Email send error:", err);
+              show("error");
+            })
+            .then(function () { input.disabled = sendBtn.disabled = false; });
+        });
+
+        applyLang();
+      })();
+    </script>
   </body>
 </html>

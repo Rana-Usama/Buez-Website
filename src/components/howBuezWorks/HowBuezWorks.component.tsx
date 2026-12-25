@@ -208,14 +208,15 @@ const HowBuezWorks = () => {
               <Box
                 sx={{
                   display: "inline-block",
-                  background: "rgba(232,184,74,0.12)",
-                  border: "1px solid rgba(232,184,74,0.6)",
+                  background: "rgba(107,114,128,0.2)",
+                  border: "1px solid rgba(107,114,128,0.4)",
+                  backdropFilter: "blur(20px)",
                   borderRadius: "999px",
-                  padding: "6px 16px",
+                  padding: "4px 12px",
                   mb: "20px",
                 }}
               >
-                <Typography sx={{ color: "#E8B84A", fontSize: "13px" }}>
+                <Typography sx={{ color: "#C4C8D2", fontSize: "14px", lineHeight: "18px" }}>
                   {t("howItWorks.stepLabel", { number: activeStep + 1 })}
                 </Typography>
               </Box>
@@ -381,8 +382,7 @@ const HowBuezWorks = () => {
               inset: 0,
               borderRadius: "35.5px",
               padding: "1px",
-              background:
-                "linear-gradient(98deg, #4557B0, rgba(29,37,74,0))",
+              background: "linear-gradient(90deg, #253275, #1A2358)",
               WebkitMask:
                 "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
               WebkitMaskComposite: "xor",
@@ -413,7 +413,7 @@ const HowBuezWorks = () => {
                     alignItems: "center",
                     justifyContent: "center",
                     flexShrink: 0,
-                    background: "#E8B84A",
+                    background: "#6B7280",
                   }}
                 >
                   <Typography
@@ -445,7 +445,7 @@ const HowBuezWorks = () => {
                     minWidth: "12px",
                     height: "2px",
                     borderRadius: "1px",
-                    background: "#4557B0",
+                    background: "rgba(201,207,238,0.6)",
                     opacity: index === activeStep ? 1 : 0.3,
                     transition: "opacity 0.3s ease",
                     mx: { lg: "12px", xl: "20px" },

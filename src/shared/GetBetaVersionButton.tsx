@@ -3,6 +3,7 @@ import React from "react";
 import { Button } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { scrollToHash } from "./scrollToHash";
 // Icons
 import AppleIconImage from "../assets/download-app.svg";
 
@@ -24,12 +25,7 @@ export const GetBetaVersionButton = ({
       return;
     }
     if (location.pathname === "/") {
-      const element = document.querySelector(scrollTo);
-      if (element) {
-        setTimeout(() => {
-          element.scrollIntoView({ behavior: "smooth" });
-        }, 100);
-      }
+      setTimeout(() => scrollToHash(scrollTo), 100);
     } else {
       navigate("/", { state: { scrollTo } });
     }

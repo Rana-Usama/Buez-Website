@@ -12,6 +12,8 @@ import HeroPhoneImage from "../../assets/christmas/heroPhoneNew.png";
 import FounderBadgeImage from "../../assets/christmas/founderBadge3d.png";
 import GiftIcon from "../../assets/christmas/giftIcon.svg";
 import TreeIcon from "../../assets/christmas/treeIcon.svg";
+// Blue app icon: the navbar button's black icon disappears on the dark hero.
+import DownloadAppIcon from "../../assets/buez-icon-full.png";
 
 const GOLD = "#E8B84A";
 const RED = "#C8283C";
@@ -184,23 +186,61 @@ const HeroSection = () => {
             ))}
           </Box>
 
-          <Button
-            onClick={() => scrollToSection("#pricing")}
+          {/* Figma "Hero actions": deal CTA + outlined Download App, 20px apart;
+              stacked full width on small phones. */}
+          <Box
             sx={{
+              display: "flex",
+              flexDirection: { xs: "column", sm: "row" },
+              flexWrap: "wrap",
+              gap: { xs: "14px", sm: "20px" },
               mt: "40px",
-              height: "60px",
-              px: "24px",
-              borderRadius: "45px",
-              background: RED,
-              color: "#F6F8FC",
-              fontSize: "18px",
-              fontWeight: 500,
-              textTransform: "none",
-              "&:hover": { background: "#B02133" },
+              justifyContent: { xs: "center", md: "flex-start" },
             }}
           >
-            {t("hero.cta")}
-          </Button>
+            <Button
+              onClick={() => scrollToSection("#pricing")}
+              sx={{
+                height: "60px",
+                px: "24px",
+                borderRadius: "45px",
+                background: RED,
+                color: "#F6F8FC",
+                fontSize: "18px",
+                fontWeight: 500,
+                textTransform: "none",
+                "&:hover": { background: "#B02133" },
+              }}
+            >
+              {t("hero.cta")}
+            </Button>
+
+            <Button
+              onClick={() => scrollToSection("#downloadApp")}
+              sx={{
+                height: "60px",
+                px: "24px",
+                gap: "8px",
+                borderRadius: "1000px",
+                border: "1px solid rgba(243,244,246,0.6)",
+                background: "transparent",
+                backdropFilter: "blur(20px)",
+                color: "#ffffff",
+                fontSize: "18px",
+                fontWeight: 500,
+                textTransform: "none",
+                "&:hover": { background: "rgba(255,255,255,0.06)" },
+              }}
+            >
+              <Box
+                component="img"
+                src={DownloadAppIcon}
+                alt=""
+                sx={{ width: "30px", height: "30px", borderRadius: "8px" }}
+              />
+              {t("nav.downloadApp")}
+            </Button>
+          </Box>
         </Grid>
 
         <Grid

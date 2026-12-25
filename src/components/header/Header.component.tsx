@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import BuezLogo from "../../assets/buez.svg";
 // Shared Component
 import { GetBetaVersionButton } from "../../shared/GetBetaVersionButton";
+import { scrollToHash } from "../../shared/scrollToHash";
 import { PROMO_BAR_HEIGHT } from "../promoBar/PromoBar.component";
 
 // The promo bar is pinned to the top, so the header always sits a fixed
@@ -74,13 +75,8 @@ const Header = () => {
   };
 
   const scrollToSection = (hash: string) => {
-    const element = document.querySelector(hash);
-    if (element) {
-      // Small timeout to ensure accurate position calculation if things depend on layout
-      setTimeout(() => {
-        element.scrollIntoView({ behavior: "smooth" });
-      }, 100);
-    }
+    // Small timeout so the layout (and a closing mobile drawer) has settled
+    setTimeout(() => scrollToHash(hash), 100);
   };
 
   useEffect(() => {
@@ -91,6 +87,24 @@ const Header = () => {
       window.history.replaceState({}, document.title);
     }
   }, [location]);
+
+  // Links from the static pages (privacy/, terms/) arrive as `/#pricing` etc.
+  // on a full page load. Scroll there once the landing page has laid out,
+  // then drop the hash so a refresh starts at the top again.
+  useEffect(() => {
+    const { hash } = window.location;
+    if (location.pathname !== "/" || !hash) return;
+    const timer = setTimeout(() => {
+      try {
+        scrollToHash(hash);
+      } catch {
+        // not a valid selector — ignore
+      }
+      window.history.replaceState(window.history.state, "", "/");
+    }, 300);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
@@ -348,7 +362,10 @@ const Header = () => {
           {languages.map((lang) => (
             <Box
               key={lang.code}
-              onClick={() => changeLanguage(lang.code)}
+              onClick={() => {
+                changeLanguage(lang.code);
+                setMobileMenuOpen(false);
+              }}
               sx={{
                 flex: 1,
                 textAlign: "center",
@@ -370,7 +387,8 @@ const Header = () => {
           ))}
         </Box>
 
-        <Box sx={{ mt: "20px" }}>
+        {/* Close the drawer too; the button's own click still scrolls to #downloadApp */}
+        <Box sx={{ mt: "20px", px: "16px" }} onClick={() => setMobileMenuOpen(false)}>
           <GetBetaVersionButton label={t("nav.downloadApp")} scrollTo="#downloadApp" />
         </Box>
       </Drawer>

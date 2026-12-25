@@ -1,5 +1,5 @@
 // Components
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import PromoBar from "./components/promoBar/PromoBar.component";
 import Header from "./components/header/Header.component";
 import HeroSection from "./components/heroSection/HeroSection.component";
@@ -10,7 +10,7 @@ import WhyChooseBuez from "./components/whyChooseBuez/WhyChooseBuez.component";
 import PricingPlan from "./components/pricingPlan/PricingPlan.component";
 import ExploreBuez from "./components/exploreBuezInterface/ExploreBuez.component";
 import GetBetaVersion from "./components/getBetaVersion/GetBetaVersion.component";
-import ApplyForBetaAccess from "./components/applyForBetaVersion/ApplyForBetaAccess.component";
+// import ApplyForBetaAccess from "./components/applyForBetaVersion/ApplyForBetaAccess.component";
 import FrequentlyAskQuestion from "./components/faq/FrequentlyAskQuestion.component";
 import Footer from "./components/footer/Footer.component";
 // Styling
@@ -41,7 +41,10 @@ function App() {
             </>
           }
         />
-        <Route path="/apply-beta-access" element={<ApplyForBetaAccess />} />
+        {/* Beta form hidden for now: old links go home. To bring it back,
+            restore this route and the ApplyForBetaAccess import above. */}
+        {/* <Route path="/apply-beta-access" element={<ApplyForBetaAccess />} /> */}
+        <Route path="/apply-beta-access" element={<Navigate to="/" replace />} />
       </Routes>
       <Footer />
     </>

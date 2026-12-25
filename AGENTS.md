@@ -28,3 +28,4 @@ There is no test suite and no `tsconfig.json` in this repo — `.tsx` files are 
 - **Styling**: MUI `sx` props and the shared theme are the primary styling mechanism; [src/App.css](src/App.css) and [src/index.css](src/index.css) hold global/base styles. There is no CSS-in-JS theming beyond `theme.js` (currently just typography/font-family).
 - **Assets**: SVGs live in `src/assets/` and are imported directly as React components/URLs (typed via [src/types/svg.d.ts](src/types/svg.d.ts)).
 - **i18n scaffolding**: `i18next`, `react-i18next`, `i18next-browser-languagedetector`, and `i18next-http-backend` are installed and `public/locales/en/` and `public/locales/de/` directories exist, but no i18n initialization or translation files exist yet and no component calls `useTranslation` — localization is planned but not wired up. Don't assume translated strings work; components currently use hardcoded English text.
+

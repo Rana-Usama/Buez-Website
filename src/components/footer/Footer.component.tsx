@@ -117,7 +117,7 @@ const Footer = () => {
                 color: "rgba(255,255,255,0.6)",
                 fontSize: "16px",
                 lineHeight: 1.7,
-                textAlign: "justify",
+                textAlign: "left",
                 mb: { xs: "34px", md: "30px" },
                 maxWidth: { xs: "100%", md: "333px" },
               }}

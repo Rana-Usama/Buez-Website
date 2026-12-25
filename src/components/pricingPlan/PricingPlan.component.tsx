@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 // MUI Imports
-import { Box, Typography, ClickAwayListener } from "@mui/material";
+import { Box, Typography, ClickAwayListener, Button } from "@mui/material";
 import WorkspacePremiumIcon from "@mui/icons-material/WorkspacePremium";
 import CreditCardIcon from "@mui/icons-material/CreditCard";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
@@ -25,6 +25,7 @@ import TreeIcon from "../../assets/christmas/christmasTree.svg";
 import Snowfall from "../../shared/Snowfall";
 import Glow from "../../shared/Glow";
 import { CarouselArrowButton, singleSlotSx, useSwipe } from "../../shared/fanCarousel";
+import { useScrollToSection } from "../../shared/useScrollToSection";
 
 const GOLD = "#E8B84A";
 
@@ -39,6 +40,7 @@ const PricingPlan = () => {
   // time (Christmas first), with arrows + dots below. lg+ ignores all of
   // this and shows the side-by-side grid.
   const [activeCard, setActiveCard] = useState(1);
+  const scrollToSection = useScrollToSection();
   const prevCard = () => setActiveCard((a) => (a + 2) % 3);
   const nextCard = () => setActiveCard((a) => (a + 1) % 3);
   const swipe = useSwipe(prevCard, nextCard);
@@ -861,9 +863,30 @@ const PricingPlan = () => {
 
           <FeatureList features={baseFeatures} />
 
+          {/* Figma: red claim button above the note, same red as the hero CTA.
+              The spacer keeps it at the card bottom with at least 24px above. */}
+          <Box sx={{ flexGrow: 1, minHeight: "24px" }} />
+          <Button
+            onClick={() => scrollToSection("#downloadApp")}
+            sx={{
+              width: "100%",
+              minHeight: "48px",
+              px: "16px",
+              borderRadius: "45px",
+              background: "#C8283C",
+              color: "#F6F8FC",
+              fontSize: { xs: "16px", md: "14px", lg: "16px" },
+              fontWeight: 500,
+              lineHeight: 1.3,
+              textTransform: "none",
+              "&:hover": { background: "#B02133" },
+            }}
+          >
+            {t("pricing.christmas.cta")}
+          </Button>
+
           <Typography
             sx={{
-              mt: "auto",
               pt: "16px",
               textAlign: "center",
               fontSize: "12px",
@@ -959,7 +982,7 @@ const PricingPlan = () => {
             }}
           >
             <LockOutlinedIcon
-              sx={{ fontSize: "13px", color: "rgba(255,255,255,0.4)" }}
+              sx={{ fontSize: "16px", color: "#FFFFFF" }}
             />
             <Typography
               sx={{ fontSize: "12px", color: "rgba(255,255,255,0.4)" }}
