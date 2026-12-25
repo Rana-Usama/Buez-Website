@@ -12,8 +12,8 @@ import HeroPhoneImage from "../../assets/christmas/heroPhoneNew.png";
 import FounderBadgeImage from "../../assets/christmas/founderBadge3d.png";
 import GiftIcon from "../../assets/christmas/giftIcon.svg";
 import TreeIcon from "../../assets/christmas/treeIcon.svg";
-// Blue app icon: the navbar button's black icon disappears on the dark hero.
-import DownloadAppIcon from "../../assets/buez-icon-full.png";
+// Figma: the white Christmas app icon (same tile as the navbar logo), 4x export.
+import DownloadAppIcon from "../../assets/christmas/appIconWhite.png";
 
 const GOLD = "#E8B84A";
 const RED = "#C8283C";
