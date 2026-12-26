@@ -12,6 +12,7 @@ import BuezLogo from "../../assets/buez.svg";
 // Shared Component
 import { GetBetaVersionButton } from "../../shared/GetBetaVersionButton";
 import { scrollToHash } from "../../shared/scrollToHash";
+import { switchLanguage, preloadLanguageImages } from "../../shared/switchLanguage";
 import { PROMO_BAR_HEIGHT } from "../promoBar/PromoBar.component";
 
 // The promo bar is pinned to the top, so the header always sits a fixed
@@ -44,8 +45,10 @@ const Header = () => {
   // applied once its exit transition has finished (see TransitionProps below).
   const pendingLang = useRef<string | null>(null);
 
+  const otherLang = currentLang.code === "de" ? "en" : "de";
+
   const changeLanguage = (code: string) => {
-    i18n.changeLanguage(code);
+    switchLanguage(i18n, code);
     setLangAnchor(null);
   };
 
@@ -56,7 +59,7 @@ const Header = () => {
 
   const applyPendingLanguage = () => {
     if (pendingLang.current) {
-      i18n.changeLanguage(pendingLang.current);
+      switchLanguage(i18n, pendingLang.current);
       pendingLang.current = null;
     }
   };
@@ -222,7 +225,10 @@ const Header = () => {
               }}
             >
               <Box
-                onClick={(e) => setLangAnchor(e.currentTarget)}
+                onClick={(e) => {
+                  preloadLanguageImages(otherLang);
+                  setLangAnchor(e.currentTarget);
+                }}
                 sx={{
                   display: "flex",
                   alignItems: "center",
@@ -284,7 +290,10 @@ const Header = () => {
             </Menu>
 
             <IconButton
-              onClick={toggleMobileMenu}
+              onClick={() => {
+                preloadLanguageImages(otherLang);
+                toggleMobileMenu();
+              }}
               sx={{
                 display: { xs: "block", sm: "block", md: "block", lg: "none" },
                 color: "#ffffff",

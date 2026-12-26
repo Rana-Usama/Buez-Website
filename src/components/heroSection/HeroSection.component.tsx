@@ -157,7 +157,7 @@ const HeroSection = () => {
               flexWrap: "wrap",
               gap: "16px",
               mt: "24px",
-              maxWidth: "500px",
+              maxWidth: "600px",
               justifyContent: { xs: "center", md: "flex-start" },
               mx: { xs: "auto", md: 0 },
             }}
