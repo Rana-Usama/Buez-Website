@@ -429,7 +429,7 @@ html[lang="de"] .mobile-langs .lang-opt[data-code="de"] {
   position: relative;
   overflow: hidden;
   /* header bottom + the same breathing room the page had before the bar */
-  padding: 200px 0 80px;
+  padding: 200px 0 140px;
 }
 
 /* Corner glow: blurred solid circle, the same trick the sections use. */
@@ -452,7 +452,9 @@ html[lang="de"] .mobile-langs .lang-opt[data-code="de"] {
 }
 
 .page::after {
-  bottom: -300px;
+  /* High enough that the 180px blur fades out before the page bottom;
+     lower, it was clipped into a hard line just above the footer. */
+  bottom: 360px;
   left: -240px;
 }
 
@@ -518,7 +520,7 @@ h2 {
 /* Header is taller from 900px (bar 60px, logo 60px): bottom ≈ 182px. */
 @media (min-width: 900px) {
   .page {
-    padding: 250px 0 120px;
+    padding: 250px 0 180px;
   }
 }
 

@@ -14,6 +14,21 @@ import ExplorePhone3 from "../../assets/christmas/explorePhone3.png";
 import ExplorePhone4 from "../../assets/christmas/explorePhone4.png";
 import ExplorePhone5 from "../../assets/christmas/explorePhone5.png";
 
+import ExplorePhone1De from "../../assets/de/premiumPhone.png";
+import ExplorePhone2De from "../../assets/de/postRequestPhone.png";
+import ExplorePhone3De from "../../assets/de/homePhone.png";
+import ExplorePhone4De from "../../assets/de/choosePlanPhone.png";
+import ExplorePhone5De from "../../assets/de/founderPhone.png";
+import { useIsGerman } from "../../shared/useIsGerman";
+
+const imagesDe = [
+  ExplorePhone1De,
+  ExplorePhone2De,
+  ExplorePhone3De,
+  ExplorePhone4De,
+  ExplorePhone5De,
+];
+
 const images = [
   ExplorePhone1,
   ExplorePhone2,
@@ -44,6 +59,8 @@ const slots: Record<
 
 const ExploreBuez = () => {
   const { t } = useTranslation();
+  const isGerman = useIsGerman();
+  const screens = isGerman ? imagesDe : images;
   const [active, setActive] = useState(2);
 
   const prev = () => setActive((a) => (a + images.length - 1) % images.length);
@@ -158,7 +175,7 @@ const ExploreBuez = () => {
               transformStyle: { md: "preserve-3d" },
             }}
           >
-            {images.map((img, index) => {
+            {screens.map((img, index) => {
               // slot -2..2 relative to the active phone
               const rel =
                 ((index - active + 2 + images.length) % images.length) - 2;

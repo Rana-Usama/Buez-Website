@@ -13,7 +13,9 @@ import FounderBadgeImage from "../../assets/christmas/founderBadge3d.png";
 import GiftIcon from "../../assets/christmas/giftIcon.svg";
 import TreeIcon from "../../assets/christmas/treeIcon.svg";
 // Figma: the white Christmas app icon (same tile as the navbar logo), 4x export.
-import DownloadAppIcon from "../../assets/christmas/appIconWhite.png";
+import HeroPhoneImageDe from "../../assets/de/heroPhone.png";
+import { useIsGerman } from "../../shared/useIsGerman";
+import DownloadAppIcon from "../../assets/christmas/appIconWhite.svg";
 
 const GOLD = "#E8B84A";
 const RED = "#C8283C";
@@ -51,7 +53,11 @@ const iconTileSx = (tint: string) => ({
 });
 
 const HeroSection = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isGerman = useIsGerman();
+  // Both hero buttons share one width (Figma: 260px). The German deal label
+  // is longer (~305px), so it gets a wider shared width.
+  const heroBtnWidth = i18n.language?.startsWith("de") ? "310px" : "260px";
   const scrollToSection = useScrollToSection();
 
   return (
@@ -149,7 +155,7 @@ const HeroSection = () => {
             sx={{
               display: "flex",
               flexWrap: "wrap",
-              gap: "16px 26px",
+              gap: "16px",
               mt: "24px",
               maxWidth: "500px",
               justifyContent: { xs: "center", md: "flex-start" },
@@ -186,27 +192,40 @@ const HeroSection = () => {
             ))}
           </Box>
 
-          {/* Figma "Hero actions": deal CTA + outlined Download App, 20px apart;
-              stacked full width on small phones. */}
+          {/* Figma "Hero actions": deal CTA + outlined Download App, 20px apart,
+              both the same width (heroBtnWidth). When the column is too narrow
+              for both side by side they wrap and each fills the row. */}
           <Box
             sx={{
               display: "flex",
-              flexDirection: { xs: "column", sm: "row" },
               flexWrap: "wrap",
+              // Phones: full width up to 360px, centred.
+              width: { xs: "100%", sm: "fit-content" },
+              maxWidth: { xs: "360px", sm: "100%" },
               gap: { xs: "14px", sm: "20px" },
               mt: "40px",
+              mx: { xs: "auto", md: 0 },
               justifyContent: { xs: "center", md: "flex-start" },
+              "& > button": {
+                flex: "1 0 auto",
+                minWidth: { xs: "100%", sm: heroBtnWidth },
+                // Capped so stacked buttons keep the shared width instead of
+                // stretching across the column.
+                maxWidth: { xs: "360px", sm: heroBtnWidth },
+                whiteSpace: "nowrap",
+              },
             }}
           >
             <Button
               onClick={() => scrollToSection("#pricing")}
               sx={{
-                height: "60px",
+                // Phones: 16px text / 52px height; 18px / 60px from 600px up.
+                height: { xs: "52px", sm: "60px" },
                 px: "24px",
                 borderRadius: "45px",
                 background: RED,
                 color: "#F6F8FC",
-                fontSize: "18px",
+                fontSize: { xs: "16px", sm: "18px" },
                 fontWeight: 500,
                 textTransform: "none",
                 "&:hover": { background: "#B02133" },
@@ -218,15 +237,16 @@ const HeroSection = () => {
             <Button
               onClick={() => scrollToSection("#downloadApp")}
               sx={{
-                height: "60px",
+                // Phones: 16px text / 52px height; 18px / 60px from 600px up.
+                height: { xs: "52px", sm: "60px" },
                 px: "24px",
                 gap: "8px",
                 borderRadius: "1000px",
-                border: "1px solid rgba(243,244,246,0.6)",
+                border: "1px solid rgba(243, 244, 246, 0.32)", // Figma #F3F4F652
                 background: "transparent",
                 backdropFilter: "blur(20px)",
                 color: "#ffffff",
-                fontSize: "18px",
+                fontSize: { xs: "16px", sm: "18px" },
                 fontWeight: 500,
                 textTransform: "none",
                 "&:hover": { background: "rgba(255,255,255,0.06)" },
@@ -236,7 +256,11 @@ const HeroSection = () => {
                 component="img"
                 src={DownloadAppIcon}
                 alt=""
-                sx={{ width: "30px", height: "30px", borderRadius: "8px" }}
+                sx={{
+                  width: { xs: "26px", sm: "30px" },
+                  height: { xs: "26px", sm: "30px" },
+                  borderRadius: { xs: "7px", sm: "8px" },
+                }}
               />
               {t("nav.downloadApp")}
             </Button>
@@ -259,7 +283,7 @@ const HeroSection = () => {
           >
             <Box
               component="img"
-              src={HeroPhoneImage}
+              src={isGerman ? HeroPhoneImageDe : HeroPhoneImage}
               alt={t("hero.phoneAlt")}
               sx={{ position: "absolute", top: 0, left: 0, width: "90.3%", height: "auto" }}
             />

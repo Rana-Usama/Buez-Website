@@ -7,8 +7,13 @@ import PhoneBackImage from "../../assets/christmas/whatIsPhoneBack.png";
 import PhoneFrontImage from "../../assets/christmas/whatIsPhoneFront.png";
 import ChristmasTreeIcon from "../../assets/christmas/christmasTree.svg";
 
+import PhoneBackImageDe from "../../assets/de/welcomePhone.png";
+import PhoneFrontImageDe from "../../assets/de/managePhone.png";
+import { useIsGerman } from "../../shared/useIsGerman";
+
 const WhatIsBuez = () => {
   const { t } = useTranslation();
+  const isGerman = useIsGerman();
   return (
     <>
       <Box
@@ -55,7 +60,7 @@ const WhatIsBuez = () => {
             >
               <Box
                 component="img"
-                src={PhoneBackImage}
+                src={isGerman ? PhoneBackImageDe : PhoneBackImage}
                 alt="BUEZ onboarding — welcome screen"
                 sx={{
                   position: "absolute",
@@ -67,7 +72,7 @@ const WhatIsBuez = () => {
               />
               <Box
                 component="img"
-                src={PhoneFrontImage}
+                src={isGerman ? PhoneFrontImageDe : PhoneFrontImage}
                 alt="BUEZ onboarding — post what you need help with"
                 sx={{
                   position: "absolute",

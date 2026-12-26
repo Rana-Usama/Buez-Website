@@ -14,16 +14,25 @@ import {
 // Assets
 import Step1Image from "../../assets/christmas/stepPhone1.png";
 import Step2Image from "../../assets/stepPhone2.png";
-import Step3Image from "../../assets/stepPhone3.png";
-import Step4Image from "../../assets/stepPhone4.png";
+// Step 3 uses the same Active-tab screen (Sana) as Why Choose, so English and
+// German show the same card. Step 4 is the updated Completed-tab screen.
+import Step3Image from "../../assets/whyChoosePhone.png";
+import Step4Image from "../../assets/completedTabPhone.png";
 import Step5Image from "../../assets/stepPhone5.png";
+// Swiss German screenshots.
+import Step1ImageDe from "../../assets/de/postRequestPhone.png";
+import Step2ImageDe from "../../assets/de/taskDetailPhone.png";
+import Step3ImageDe from "../../assets/de/myRequestsPhone.png";
+import Step4ImageDe from "../../assets/de/completedTabPhone.png";
+import Step5ImageDe from "../../assets/de/completedTasksPhone.png";
+import { useIsGerman } from "../../shared/useIsGerman";
 
 const stepDefs = [
-  { key: "post", image: Step1Image },
-  { key: "browse", image: Step2Image },
-  { key: "manage", image: Step3Image },
-  { key: "complete", image: Step4Image },
-  { key: "review", image: Step5Image },
+  { key: "post", image: Step1Image, imageDe: Step1ImageDe },
+  { key: "browse", image: Step2Image, imageDe: Step2ImageDe },
+  { key: "manage", image: Step3Image, imageDe: Step3ImageDe },
+  { key: "complete", image: Step4Image, imageDe: Step4ImageDe },
+  { key: "review", image: Step5Image, imageDe: Step5ImageDe },
 ];
 
 const stackStyles = [
@@ -48,6 +57,7 @@ type Wrap = { ids: number[]; stage: "out" | "in" | "pre" } | null;
 
 const HowBuezWorks = () => {
   const { t } = useTranslation();
+  const isGerman = useIsGerman();
   const [activeStep, setActiveStepState] = useState(0);
   const [wrap, setWrap] = useState<Wrap>(null);
   const timers = useRef<number[]>([]);
@@ -61,7 +71,7 @@ const HowBuezWorks = () => {
     label: t(`howItWorks.steps.${def.key}.label`),
     title: t(`howItWorks.steps.${def.key}.title`),
     description: t(`howItWorks.steps.${def.key}.description`),
-    image: def.image,
+    image: isGerman && def.imageDe ? def.imageDe : def.image,
   }));
 
   const n = stepDefs.length;

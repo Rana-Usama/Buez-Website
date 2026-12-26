@@ -4,6 +4,8 @@ import { Box, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 // Assets
 import DownloadPhoneImage from "../../assets/christmas/downloadPhone.png";
+import DownloadPhoneImageDe from "../../assets/de/downloadPhone.png";
+import { useIsGerman } from "../../shared/useIsGerman";
 import SnowTexture from "../../assets/christmas/snowTexture.png";
 import AppleStoreIcon from "../../assets/applestore.svg";
 import GooglePlayIcon from "../../assets/googleplay.svg";
@@ -72,6 +74,7 @@ const StoreButton = ({ eyebrow, label, icon, iconAlt, iconSx, href }) => (
 
 const GetBetaVersion = () => {
   const { t } = useTranslation();
+  const isGerman = useIsGerman();
   const storeButtons = [
     {
       eyebrow: t("store.downloadOnThe"),
@@ -143,7 +146,7 @@ const GetBetaVersion = () => {
 
           <Box
             component="img"
-            src={DownloadPhoneImage}
+            src={isGerman ? DownloadPhoneImageDe : DownloadPhoneImage}
             alt="BUEZ app — payment successful, Merry Christmas"
             sx={{
               position: "relative",

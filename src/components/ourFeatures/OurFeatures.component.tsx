@@ -12,25 +12,36 @@ import MultiLanguageIcon from "../../assets/featureMultiLanguage.png";
 import ThemeIcon from "../../assets/featureTheme.png";
 import FounderPhoneImage from "../../assets/christmas/founderPhone.png";
 import LocationPhoneImage from "../../assets/locationPhone.png";
-import ShareTasksPhoneImage from "../../assets/shareTasksPhone.png";
+// Same Active-tab screen (Sana) as Why Choose, matching the German version.
+import ShareTasksPhoneImage from "../../assets/whyChoosePhone.png";
 import ProfileRankingPhoneImage from "../../assets/profileRankingPhone.png";
 import MultiLanguagePhoneImage from "../../assets/multiLanguagePhone.png";
 import ThemePhoneImage from "../../assets/themePhone.png";
 import ChristmasGiftIcon from "../../assets/christmas/giftFlat.svg";
 import ChristmasPhoneImage from "../../assets/christmas/featurePhone.png";
 
+import ChristmasPhoneImageDe from "../../assets/de/choosePlanPhone.png";
+import FounderPhoneImageDe from "../../assets/de/founderPhone.png";
+import ShareTasksPhoneImageDe from "../../assets/de/myRequestsPhone.png";
+import LocationPhoneImageDe from "../../assets/de/locationPhone.png";
+import ProfileRankingPhoneImageDe from "../../assets/de/profileRankingPhone.png";
+import ThemePhoneImageDe from "../../assets/de/themePhone.png";
+import { useIsGerman } from "../../shared/useIsGerman";
+
+// imageDe: Swiss German screenshot; features without one keep the English image.
 const featureDefs = [
-  { key: "christmas", icon: ChristmasGiftIcon, image: ChristmasPhoneImage, festive: true },
-  { key: "founder", icon: FounderBadgeIcon, image: FounderPhoneImage },
-  { key: "location", icon: LocationTaskIcon, image: LocationPhoneImage },
-  { key: "share", icon: ShareTasksIcon, image: ShareTasksPhoneImage },
-  { key: "ranking", icon: ProfileRankingIcon, image: ProfileRankingPhoneImage },
+  { key: "christmas", icon: ChristmasGiftIcon, image: ChristmasPhoneImage, imageDe: ChristmasPhoneImageDe, festive: true },
+  { key: "founder", icon: FounderBadgeIcon, image: FounderPhoneImage, imageDe: FounderPhoneImageDe },
+  { key: "location", icon: LocationTaskIcon, image: LocationPhoneImage, imageDe: LocationPhoneImageDe },
+  { key: "share", icon: ShareTasksIcon, image: ShareTasksPhoneImage, imageDe: ShareTasksPhoneImageDe },
+  { key: "ranking", icon: ProfileRankingIcon, image: ProfileRankingPhoneImage, imageDe: ProfileRankingPhoneImageDe },
   { key: "language", icon: MultiLanguageIcon, image: MultiLanguagePhoneImage },
-  { key: "theme", icon: ThemeIcon, image: ThemePhoneImage },
+  { key: "theme", icon: ThemeIcon, image: ThemePhoneImage, imageDe: ThemePhoneImageDe },
 ];
 
 const OurFeatures = () => {
   const { t } = useTranslation();
+  const isGerman = useIsGerman();
   const [activeFeature, setActiveFeature] = useState(0);
   const count = featureDefs.length;
   const prevFeature = () => setActiveFeature((a) => (a + count - 1) % count);
@@ -42,7 +53,7 @@ const OurFeatures = () => {
     description: t(`features.items.${def.key}.description`),
     tooltip: t(`features.items.${def.key}.tooltip`),
     icon: def.icon,
-    image: def.image,
+    image: isGerman && def.imageDe ? def.imageDe : def.image,
     festive: "festive" in def && def.festive,
   }));
 

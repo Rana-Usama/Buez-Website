@@ -88,7 +88,7 @@ const FrequentlyAskQuestion = () => {
 
         {/* Right Section - FAQ Accordion */}
         <Box sx={{ mt: { xs: "50px", md: 0 } }}>
-          {faqs.map((faq, index) => (
+          {faqs.map((faq) => (
             <Accordion
               key={faq.id}
               expanded={expanded === faq.id}
@@ -96,6 +96,9 @@ const FrequentlyAskQuestion = () => {
               sx={{
                 background: "transparent",
                 border: "none",
+                // Figma: 1px divider under every item, #F6F8FC at 10%.
+                borderBottom: "1px solid rgba(246, 248, 252, 0.1)",
+                borderRadius: "0 !important",
                 boxShadow: "none",
                 color: "#ffffff",
                 "&:before": {
@@ -108,12 +111,25 @@ const FrequentlyAskQuestion = () => {
             >
               <AccordionSummary
                 expandIcon={
-                  <ChevronRightIcon
-                    sx={{
-                      color: "#ffffff",
-                      fontSize: "20px",
-                    }}
-                  />
+                  // Figma: chevron when closed, a 16×2 dash when open.
+                  expanded === faq.id ? (
+                    <Box
+                      sx={{
+                        width: "16px",
+                        height: "2px",
+                        borderRadius: "1px",
+                        background: "#F6F8FC",
+                        mx: "2px",
+                      }}
+                    />
+                  ) : (
+                    <ChevronRightIcon
+                      sx={{
+                        color: "#F6F8FC",
+                        fontSize: "20px",
+                      }}
+                    />
+                  )
                 }
                 sx={{
                   padding: 0,
@@ -121,8 +137,12 @@ const FrequentlyAskQuestion = () => {
                   "&.Mui-expanded": {
                     minHeight: { xs: "60px", md: "86px" },
                   },
+                  // Icon swaps instead of rotating.
                   "& .MuiAccordionSummary-expandIconWrapper.Mui-expanded": {
-                    transform: "rotate(90deg)",
+                    transform: "none",
+                  },
+                  "& .MuiAccordionSummary-expandIconWrapper": {
+                    ml: "16px",
                   },
                   "& .MuiAccordionSummary-content": {
                     margin: 0,
@@ -136,12 +156,12 @@ const FrequentlyAskQuestion = () => {
                   sx={{
                     color: expanded === faq.id ? "#F6F8FC" : "#F4FFF4",
                     transition: "color 0.2s ease",
-                    fontSize: "16px",
-                    fontWeight: 600,
-                    lineHeight: 1.25,
+                    fontSize: { xs: "16px", md: "18px" },
+                    fontWeight: 500,
+                    lineHeight: 1.4,
                   }}
                 >
-                  {index + 1}. {faq.question}
+                  {faq.question}
                 </Typography>
               </AccordionSummary>
               <AccordionDetails
@@ -152,8 +172,8 @@ const FrequentlyAskQuestion = () => {
                 <Typography
                   sx={{
                     color: "rgba(255,255,255,0.6)",
-                    fontSize: { xs: "14px", md: "15px" },
-                    lineHeight: 1.7,
+                    fontSize: { xs: "15px", md: "18px" },
+                    lineHeight: 1.6,
                   }}
                 >
                   {faq.answer}

@@ -4,7 +4,6 @@ import { Box, Typography, ClickAwayListener, Button } from "@mui/material";
 import WorkspacePremiumIcon from "@mui/icons-material/WorkspacePremium";
 import CreditCardIcon from "@mui/icons-material/CreditCard";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
-import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { useTranslation } from "react-i18next";
 // Hooks
@@ -971,25 +970,20 @@ const PricingPlan = () => {
 
           <FeatureList features={standardFeatures} />
 
-          <Box
+          <Typography
             sx={{
               mt: "auto",
               pt: "16px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "6px",
+              textAlign: "center",
+              fontSize: "12px",
+              color: "rgba(255,255,255,0.4)",
             }}
           >
-            <LockOutlinedIcon
-              sx={{ fontSize: "16px", color: "#FFFFFF" }}
-            />
-            <Typography
-              sx={{ fontSize: "12px", color: "rgba(255,255,255,0.4)" }}
-            >
-              {t("pricing.standard.footNote")}
-            </Typography>
-          </Box>
+            <Box component="span" sx={{ color: "#ffffff", fontWeight: 600 }}>
+              {t("pricing.noteLabel")}
+            </Box>{" "}
+            {t("pricing.standard.footNote")}
+          </Typography>
         </Box>
       </Box>
 

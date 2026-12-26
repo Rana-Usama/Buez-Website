@@ -16,8 +16,12 @@ import NearbyTasksIcon from "../../assets/nearbyTasks.svg";
 // Assets
 import CentralPhoneImage from "../../assets/whyChoosePhone.png";
 
+import CentralPhoneImageDe from "../../assets/de/myRequestsPhone.png";
+import { useIsGerman } from "../../shared/useIsGerman";
+
 const WhyChooseBuez = () => {
   const { t } = useTranslation();
+  const isGerman = useIsGerman();
   const features = [
     {
       title: t("why.items.rewarding.title"),
@@ -186,7 +190,7 @@ const WhyChooseBuez = () => {
           {/* Central Phone Image */}
           <Box
             component="img"
-            src={CentralPhoneImage}
+            src={isGerman ? CentralPhoneImageDe : CentralPhoneImage}
             alt="BUEZ App Interface"
             sx={{
               display: { xs: "none", lg: "block" },
