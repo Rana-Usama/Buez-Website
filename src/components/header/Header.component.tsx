@@ -397,7 +397,16 @@ const Header = () => {
         </Box>
 
         {/* Close the drawer too; the button's own click still scrolls to #downloadApp */}
-        <Box sx={{ mt: "20px", px: "16px" }} onClick={() => setMobileMenuOpen(false)}>
+        <Box
+          sx={{
+            mt: "20px",
+            px: "16px",
+            // Full menu width, one line ("App herunterladen" is 1px too wide
+            // with the default 20px side padding at the 228px available).
+            "& .MuiButton-root": { width: "100%", whiteSpace: "nowrap", px: "16px" },
+          }}
+          onClick={() => setMobileMenuOpen(false)}
+        >
           <GetBetaVersionButton label={t("nav.downloadApp")} scrollTo="#downloadApp" />
         </Box>
       </Drawer>
