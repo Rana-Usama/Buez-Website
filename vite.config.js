@@ -58,7 +58,78 @@ const staticPages = () => {
   };
 };
 
+/**
+ * Production builds serve every PNG under src/assets as WebP (quality 90,
+ * transparency kept losslessly): about 80–85% smaller with no visible
+ * difference (compared side by side before switching). The PNGs stay the
+ * source of truth, so Figma exports can still be dropped in by name, and
+ * `vite dev` keeps serving them as-is.
+ *
+ * Imports of those PNGs (plain or `?url`, including import.meta.glob) are
+ * redirected to a converted copy in node_modules/.cache/buez-webp/, which
+ * Vite then hashes and emits like any other asset. Copies are rebuilt only
+ * when the PNG is newer. src/assets/glows/ is skipped: those smooth
+ * gradients are drawn 8× larger, where lossy compression could show.
+ */
+const WEBP_QUALITY = 90;
+const pngToWebp = () => {
+  let root;
+  let cacheDir;
+  let assetsDir;
+  return {
+    name: "png-to-webp",
+    apply: "build",
+    enforce: "pre",
+    configResolved(config) {
+      root = config.root;
+      assetsDir = path.resolve(root, "src/assets");
+      cacheDir = path.resolve(root, "node_modules/.cache/buez-webp");
+    },
+    async resolveId(source, importer) {
+      const [file, query] = source.split("?");
+      if (!file.endsWith(".png") || !importer) return null;
+      const abs = path.resolve(path.dirname(importer.split("?")[0]), file);
+      const rel = path.relative(assetsDir, abs);
+      if (rel.startsWith("..") || path.isAbsolute(rel) || rel.split(path.sep)[0] === "glows") return null;
+      if (!fs.existsSync(abs)) return null;
+
+      const out = path.join(cacheDir, rel.replace(/\.png$/, ".webp"));
+      if (!fs.existsSync(out) || fs.statSync(out).mtimeMs < fs.statSync(abs).mtimeMs) {
+        const { default: sharp } = await import("sharp");
+        fs.mkdirSync(path.dirname(out), { recursive: true });
+        await sharp(abs)
+          .webp({ quality: WEBP_QUALITY, alphaQuality: 100, smartSubsample: true, effort: 6 })
+          .toFile(out);
+      }
+      return query ? `${out}?${query}` : out;
+    },
+  };
+};
+
+/**
+ * Start downloading the hero phone image (English or German) straight from
+ * index.html, instead of waiting for the app script to load and render the
+ * hero. The inline script picks the language like src/i18n.js does: the saved
+ * choice (localStorage buez_lang), else the first English/German browser
+ * language, else English.
+ */
+const preloadHeroImage = () => ({
+  name: "preload-hero-image",
+  transformIndexHtml: {
+    order: "post",
+    handler(html, ctx) {
+      if (!ctx.bundle) return html; // dev server: nothing to preload
+      const find = (re) => Object.keys(ctx.bundle).find((f) => re.test(f));
+      const en = find(/^assets\/heroPhoneNew-[^/]+\.(png|webp)$/);
+      const de = find(/^assets\/heroPhone-[^/]+\.(png|webp)$/);
+      if (!en || !de) return html;
+      const script = `(function(){try{var l=localStorage.getItem("buez_lang");if(!l){var n=navigator.languages||[navigator.language||"en"];for(var i=0;i<n.length;i++){if(/^(de|en)/i.test(n[i])){l=n[i];break}}}var k=document.createElement("link");k.rel="preload";k.as="image";k.setAttribute("fetchpriority","high");k.href=/^de/i.test(l||"")?"/${de}":"/${en}";document.head.appendChild(k)}catch(e){}})();`;
+      return [{ tag: "script", children: script, injectTo: "head" }];
+    },
+  },
+});
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), staticPages()],
+  plugins: [pngToWebp(), react(), staticPages(), preloadHeroImage()],
 });

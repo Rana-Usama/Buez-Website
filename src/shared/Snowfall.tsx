@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Box, SxProps, Theme } from "@mui/material";
 
 /**
@@ -112,9 +112,27 @@ const Snowfall = ({
     );
   }, [density, seed, sizeScale]);
 
+  // Off-screen snow is taken out of rendering entirely (not just paused), so
+  // the browser drops its ~100 animated layers; Safari otherwise ran out of
+  // graphics memory and left sections blank. It comes back 200px before the
+  // section scrolls into view, so nobody sees it start.
+  const layerRef = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(true);
+  useEffect(() => {
+    const el = layerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), {
+      rootMargin: "200px 0px",
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
     <Box
+      ref={layerRef}
       aria-hidden
+      data-offscreen={onScreen ? undefined : ""}
       sx={[
         {
           position: "absolute",
@@ -152,6 +170,7 @@ const Snowfall = ({
           },
           // Phones get a lighter field — the distant layer is barely visible there anyway.
           "& .flake-col.distant": { display: { xs: "none", md: "block" } },
+          "&[data-offscreen] .flake-col": { display: "none !important" },
           "@media (prefers-reduced-motion: reduce)": {
             "& .flake-col": {
               animation: "none",

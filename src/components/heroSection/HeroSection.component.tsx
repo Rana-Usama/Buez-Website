@@ -285,6 +285,7 @@ const HeroSection = () => {
               component="img"
               src={isGerman ? HeroPhoneImageDe : HeroPhoneImage}
               alt={t("hero.phoneAlt")}
+              fetchPriority="high"
               sx={{ position: "absolute", top: 0, left: 0, width: "90.3%", height: "auto" }}
             />
             <Box

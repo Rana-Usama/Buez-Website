@@ -12,3 +12,19 @@ DirectoryIndex index.html
   # Everything else (e.g. /apply-beta-access) goes to the React app
   RewriteRule ^ index.html [L]
 </IfModule>
+
+# Caching. Files in /assets/ get a new hashed name on every build, so browsers
+# may keep them for a year. index.html (and other pages) are always re-checked,
+# so a new deploy shows up immediately. Other public files (logos, og-image,
+# legal.css, christmas/) keep stable names, so they're cached for a day only.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <If "%{REQUEST_URI} =~ m#^/assets/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  <ElseIf "%{REQUEST_URI} =~ m#\.(png|jpe?g|webp|svg|ico|css|js|woff2?)$#">
+    Header set Cache-Control "public, max-age=86400"
+  </ElseIf>
+</IfModule>

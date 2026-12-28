@@ -9,6 +9,11 @@
     <link rel="icon" type="image/png" href="/buez-icon.png" />
     <link rel="apple-touch-icon" href="/buez-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Dark page from the first paint (no white flash while the app script loads).
+         body only: a background on html would stop the body colour from
+         filling the page and hide the glows (z-index -1) behind <body>. -->
+    <style>body{background:#020617}</style>
+    <meta name="theme-color" content="#020617" />
 
     <!-- Primary SEO -->
     <meta

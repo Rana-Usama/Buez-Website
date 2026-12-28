@@ -10,6 +10,23 @@ import { Box, SxProps, Theme } from "@mui/material";
 // `position: relative`, must NOT create a stacking context (no zIndex,
 // transform, filter, opacity or mask on it), and should use `overflowX: "clip"`
 // so the glow doesn't cause sideways scrolling.
+//
+// Performance: a live `filter: blur(300px)` is very expensive, and Safari on
+// retina Macs left whole sections blank trying to draw seven of them. So each
+// glow is a pre-blurred image (src/assets/glows/glow-<w>x<h>-<blur>.png,
+// rendered by Chrome's own blur at 1/8 size), drawn as a border-image outset
+// over the area the blur would cover: the shape's box plus 3× the blur radius
+// on every side. Box size, position and breakpoints are unchanged. A size without an image
+// falls back to the live blur; to add one, render a new image for it.
+const GLOW_IMAGES = import.meta.glob("../assets/glows/glow-*.png", {
+  eager: true,
+  query: "?url",
+  import: "default",
+}) as Record<string, string>;
+
+const glowImage = (width: number, height: number, blur: number) =>
+  GLOW_IMAGES[`../assets/glows/glow-${width}x${height}-${blur}.png`];
+
 type GlowProps = {
   width: number;
   height: number;
@@ -20,23 +37,42 @@ type GlowProps = {
   sx?: SxProps<Theme>;
 };
 
-const Glow = ({ width, height, figmaBlur = 600, alpha = 0.6, sx }: GlowProps) => (
-  <Box
-    aria-hidden
-    sx={[
-      {
-        position: "absolute",
-        width: `${width}px`,
-        height: `${height}px`,
-        borderRadius: "50%",
-        background: `rgba(37, 50, 117, ${alpha})`,
-        filter: `blur(${figmaBlur / 2}px)`,
-        zIndex: -1,
-        pointerEvents: "none",
-      },
-      ...(Array.isArray(sx) ? sx : [sx]),
-    ]}
-  />
-);
+const Glow = ({ width, height, figmaBlur = 600, alpha = 0.6, sx }: GlowProps) => {
+  const blur = figmaBlur / 2;
+  const image = glowImage(width, height, blur);
+  const spread = 3 * blur;
+
+  return (
+    <Box
+      aria-hidden
+      sx={[
+        {
+          position: "absolute",
+          width: `${width}px`,
+          height: `${height}px`,
+          zIndex: -1,
+          pointerEvents: "none",
+        },
+        image
+          ? {
+              // border-image with an outset paints outside the box without
+              // adding to the page's scroll height (an oversized child or
+              // pseudo-element would make the page taller, a blur doesn't).
+              borderImageSource: `url(${image})`,
+              borderImageSlice: "0 fill",
+              borderImageWidth: 0,
+              borderImageOutset: `${spread}px`,
+              opacity: alpha,
+            }
+          : {
+              borderRadius: "50%",
+              background: `rgba(37, 50, 117, ${alpha})`,
+              filter: `blur(${blur}px)`,
+            },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
+    />
+  );
+};
 
 export default Glow;
