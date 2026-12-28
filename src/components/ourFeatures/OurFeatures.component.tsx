@@ -192,17 +192,26 @@ const OurFeatures = () => {
                   >
                     {feature.title}
                   </Typography>
-                  {isActive && (
-                    <Typography
-                      sx={{
-                        color: "rgba(255,255,255,0.7)",
-                        fontSize: "14px",
-                        mt: "6px",
-                      }}
-                    >
-                      {feature.description}
-                    </Typography>
-                  )}
+                  {/* The description grows open with the card (56 → 104px)
+                      instead of appearing at full size: otherwise, for the
+                      0.3s the card is growing, the text overflows below it
+                      (very visible in Safari) before settling in the middle. */}
+                  <Typography
+                    aria-hidden={!isActive}
+                    sx={{
+                      color: "rgba(255,255,255,0.7)",
+                      fontSize: "14px",
+                      mt: isActive ? "6px" : 0,
+                      maxHeight: isActive ? "60px" : 0,
+                      opacity: isActive ? 1 : 0,
+                      overflow: "hidden",
+                      transition: isActive
+                        ? "max-height 0.3s ease, margin-top 0.3s ease, opacity 0.2s ease 0.1s"
+                        : "max-height 0.3s ease, margin-top 0.3s ease, opacity 0.1s ease",
+                    }}
+                  >
+                    {feature.description}
+                  </Typography>
                 </Box>
               </Box>
             );

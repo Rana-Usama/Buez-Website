@@ -45,8 +45,10 @@ export const GetBetaVersionButton = ({
         width: { sm: "100%", md: "auto" },
         img: { width: "39px", pr: "10px" },
 
+        transition: "background-color 0.2s ease",
+        // Darkens slightly on hover, like the site's other buttons.
         "&:hover": {
-          backgroundColor: "#ffffff",
+          backgroundColor: "#E2E8F0",
           color: "#020617",
         },
       }}
