@@ -31,6 +31,7 @@ const FrequentlyAskQuestion = () => {
 
   return (
     <Box
+      id="faq"
       sx={{
         // Transparent (body is #020617) so the page glows show; see shared/Glow.
         position: "relative",

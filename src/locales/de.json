@@ -1,11 +1,13 @@
 {
   "nav": {
-    "home": "STARTSEITE",
-    "about": "ÜBER BUEZ",
-    "features": "FUNKTIONEN",
-    "why": "WARUM BUEZ",
-    "pricing": "PREISE",
-    "explore": "ENTDECKEN",
+    "home": "Startseite",
+    "about": "Über BUEZ",
+    "howItWorks": "So funktioniert's",
+    "features": "Funktionen",
+    "why": "Warum BUEZ",
+    "pricing": "Preise",
+    "explore": "Entdecken",
+    "faq": "FAQ",
     "downloadApp": "App herunterladen"
   },
   "promo": {

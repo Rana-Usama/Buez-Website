@@ -1,12 +1,11 @@
 import React from "react";
 // MUI Imports
-import { Box, Typography, Grid, Button } from "@mui/material";
+import { Box, Typography, Grid } from "@mui/material";
 import { Trans, useTranslation } from "react-i18next";
 // Shared
 import Snowfall from "../../shared/Snowfall";
 import Glow from "../../shared/Glow";
 import { PROMO_BAR_HEIGHT } from "../promoBar/PromoBar.component";
-import { useScrollToSection } from "../../shared/useScrollToSection";
 // Assets
 import HeroPhoneImage from "../../assets/christmas/heroPhoneNew.png";
 import FounderBadgeImage from "../../assets/christmas/founderBadge3d.png";
@@ -15,7 +14,7 @@ import TreeIcon from "../../assets/christmas/treeIcon.svg";
 // Figma: the white Christmas app icon (same tile as the navbar logo), 4x export.
 import HeroPhoneImageDe from "../../assets/de/heroPhone.png";
 import { useIsGerman } from "../../shared/useIsGerman";
-import DownloadAppIcon from "../../assets/christmas/appIconWhite.svg";
+import StoreButtons from "../../shared/StoreButtons";
 
 const GOLD = "#E8B84A";
 const RED = "#C8283C";
@@ -53,12 +52,8 @@ const iconTileSx = (tint: string) => ({
 });
 
 const HeroSection = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const isGerman = useIsGerman();
-  // Both hero buttons share one width (Figma: 260px). The German deal label
-  // is longer (~305px), so it gets a wider shared width.
-  const heroBtnWidth = i18n.language?.startsWith("de") ? "310px" : "260px";
-  const scrollToSection = useScrollToSection();
 
   return (
     <Box
@@ -192,79 +187,15 @@ const HeroSection = () => {
             ))}
           </Box>
 
-          {/* Figma "Hero actions": deal CTA + outlined Download App, 20px apart,
-              both the same width (heroBtnWidth). When the column is too narrow
-              for both side by side they wrap and each fills the row. */}
-          <Box
-            sx={{
-              display: "flex",
-              flexWrap: "wrap",
-              // Phones: full width up to 360px, centred.
-              width: { xs: "100%", sm: "fit-content" },
-              maxWidth: { xs: "360px", sm: "100%" },
-              gap: { xs: "14px", sm: "20px" },
-              mt: "40px",
-              mx: { xs: "auto", md: 0 },
-              justifyContent: { xs: "center", md: "flex-start" },
-              "& > button": {
-                flex: "1 0 auto",
-                minWidth: { xs: "100%", sm: heroBtnWidth },
-                // Capped so stacked buttons keep the shared width instead of
-                // stretching across the column.
-                maxWidth: { xs: "360px", sm: heroBtnWidth },
-                whiteSpace: "nowrap",
-              },
-            }}
-          >
-            <Button
-              onClick={() => scrollToSection("#pricing")}
-              sx={{
-                // Phones: 16px text / 52px height; 18px / 60px from 600px up.
-                height: { xs: "52px", sm: "60px" },
-                px: "24px",
-                borderRadius: "45px",
-                background: RED,
-                color: "#F6F8FC",
-                fontSize: { xs: "16px", sm: "18px" },
-                fontWeight: 500,
-                textTransform: "none",
-                "&:hover": { background: "#B02133" },
-              }}
-            >
-              {t("hero.cta")}
-            </Button>
-
-            <Button
-              onClick={() => scrollToSection("#downloadApp")}
-              sx={{
-                // Phones: 16px text / 52px height; 18px / 60px from 600px up.
-                height: { xs: "52px", sm: "60px" },
-                px: "24px",
-                gap: "8px",
-                borderRadius: "1000px",
-                border: "1px solid rgba(243, 244, 246, 0.32)", // Figma #F3F4F652
-                background: "transparent",
-                backdropFilter: "blur(20px)",
-                color: "#ffffff",
-                fontSize: { xs: "16px", sm: "18px" },
-                fontWeight: 500,
-                textTransform: "none",
-                "&:hover": { background: "rgba(255,255,255,0.06)" },
-              }}
-            >
-              <Box
-                component="img"
-                src={DownloadAppIcon}
-                alt=""
-                sx={{
-                  width: { xs: "26px", sm: "30px" },
-                  height: { xs: "26px", sm: "30px" },
-                  borderRadius: { xs: "7px", sm: "8px" },
-                }}
-              />
-              {t("nav.downloadApp")}
-            </Button>
-          </Box>
+          {/* Figma "Hero actions" (600:78759): App Store + Google Play. The
+              navbar shows the same buttons once these have scrolled out of
+              view (Header watches #heroStoreButtons). On narrow phones they
+              stack, full width up to 360px. */}
+          <StoreButtons
+            id="heroStoreButtons"
+            variant="hero"
+            sx={{ mt: "40px", justifyContent: { xs: "center", md: "flex-start" } }}
+          />
         </Grid>
 
         <Grid

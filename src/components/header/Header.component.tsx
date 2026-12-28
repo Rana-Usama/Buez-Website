@@ -4,13 +4,13 @@ import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import LanguageIcon from "@mui/icons-material/Language";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 // Assets
 import BuezLogo from "../../assets/buez.svg";
 // Shared Component
-import { GetBetaVersionButton } from "../../shared/GetBetaVersionButton";
+import StoreButtons from "../../shared/StoreButtons";
 import { scrollToHash } from "../../shared/scrollToHash";
 import { switchLanguage, preloadLanguageImages } from "../../shared/switchLanguage";
 import { PROMO_BAR_HEIGHT } from "../promoBar/PromoBar.component";
@@ -33,6 +33,8 @@ const Header = () => {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const isMdUp = useMediaQuery(theme.breakpoints.up("md"));
+  // 900–1199px: navbar store buttons are always the round icon-only ones
+  const isLgUp = useMediaQuery(theme.breakpoints.up("lg"));
   const promoHeight = isMdUp ? PROMO_BAR_HEIGHT.md : PROMO_BAR_HEIGHT.xs;
   const headerTop = promoHeight + GAP_BELOW_PROMO;
 
@@ -65,17 +67,115 @@ const Header = () => {
   };
 
   const navItems = [
+    // Page order. The mobile menu lists every section; the desktop navbar
+    // only the ones marked desktop (Figma).
     { label: t("nav.home"), href: "/" },
     { label: t("nav.about"), href: "#about" },
-    { label: t("nav.features"), href: "#ourFeatures" },
+    { label: t("nav.howItWorks"), href: "#howItWorks", desktop: true },
+    { label: t("nav.features"), href: "#ourFeatures", desktop: true },
     { label: t("nav.why"), href: "#whyBuez" },
-    { label: t("nav.pricing"), href: "#pricing" },
+    { label: t("nav.pricing"), href: "#pricing", desktop: true },
     { label: t("nav.explore"), href: "#exploreBuez" },
+    { label: t("nav.faq"), href: "#faq", desktop: true },
   ];
+
+  const desktopNavItems = navItems.filter((item) => item.desktop);
 
   const toggleMobileMenu = () => {
     setMobileMenuOpen(!mobileMenuOpen);
   };
+
+  // Store buttons in the desktop navbar (Figma "After Scroll"): shown once the
+  // hero's own store buttons have scrolled up behind the navbar; on pages
+  // without a hero they are always shown. Their space opens and closes with
+  // them, so the centred links glide left/right to make room.
+  const [showNavStores, setShowNavStores] = useState(false);
+  useEffect(() => {
+    const target = document.getElementById("heroStoreButtons");
+    if (!target) {
+      setShowNavStores(true);
+      return;
+    }
+    // A position check on scroll rather than an IntersectionObserver: a jump
+    // (nav link, Home/End) from below the hero buttons straight past them
+    // never "intersects", so an observer would miss it.
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setShowNavStores(target.getBoundingClientRect().bottom < headerTop + 80);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [location.pathname, headerTop]);
+
+  // Link of the section currently under the navbar (white). None in the hero
+  // or in sections without a navbar link.
+  const [activeHref, setActiveHref] = useState<string | null>(null);
+  useEffect(() => {
+    if (location.pathname !== "/") {
+      setActiveHref(null);
+      return;
+    }
+    const hrefs = ["#howItWorks", "#ourFeatures", "#pricing", "#faq"];
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = headerTop + 100; // just below the navbar
+      const hit = hrefs.find((href) => {
+        const r = document.querySelector(href)?.getBoundingClientRect();
+        return r && r.top <= line && r.bottom > line;
+      });
+      setActiveHref(hit ?? null);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [location.pathname, headerTop]);
+
+  // Full buttons need ~407px; where logo + links + buttons + language don't fit
+  // (narrower desktops, longer German links) the navbar uses round icon-only
+  // buttons (136px) instead.
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const logoRef = useRef<HTMLAnchorElement>(null);
+  const linksRef = useRef<HTMLDivElement>(null);
+  const langRef = useRef<HTMLDivElement>(null);
+  const [compactStores, setCompactStores] = useState(false);
+  useLayoutEffect(() => {
+    const toolbar = toolbarRef.current;
+    if (!toolbar || typeof ResizeObserver === "undefined") return;
+    const FULL_STORES = 186 + 16 + 205;
+    const MIN_GAP = 32;
+    const measure = () => {
+      const cs = getComputedStyle(toolbar);
+      const inner = toolbar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const used =
+        (logoRef.current?.offsetWidth ?? 0) +
+        (linksRef.current?.offsetWidth ?? 0) + // includes the language switch
+        FULL_STORES + 2 * MIN_GAP;
+      setCompactStores(used > inner);
+    };
+    const ro = new ResizeObserver(measure);
+    [toolbar, linksRef.current, langRef.current].forEach((el) => el && ro.observe(el));
+    measure();
+    return () => ro.disconnect();
+  }, []);
 
   const scrollToSection = (hash: string) => {
     // Small timeout so the layout (and a closing mobile drawer) has settled
@@ -149,24 +249,32 @@ const Header = () => {
         <AppBar
           position="static"
           sx={{
-            background: "linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)), linear-gradient(rgba(2, 6, 23, 0.65), rgba(2, 6, 23, 0.65))",
+            // Figma: flat white 8% over the page navy at 70% (the navy is
+            // invisible over the dark page but keeps the bar readable over
+            // bright content), no border or shadow. Figma's 290px blur is kept
+            // at 20px (looks the same here, far cheaper in Safari).
+            background: "linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08)), rgba(2, 6, 23, 0.7)",
             backdropFilter: "blur(20px)",
-            boxShadow: "0 2px 20px rgba(0, 0, 0, 0.1)",
+            boxShadow: "none",
             borderRadius: "51px",
             maxWidth: "1428px",
             margin: "0 auto",
-            border: "1px solid rgba(255, 255, 255, 0.06)",
           }}
         >
           <Toolbar
+            ref={toolbarRef}
             sx={{
               px: { xs: "20px", md: "40px" },
+              // Figma: 50px right padding, 16px once the store buttons are in
+              pr: { md: showNavStores ? "16px" : "50px" },
+              transition: "padding 0.35s ease",
               py: { xs: "6px", md: "15px" },
               justifyContent: "space-between",
               minHeight: "auto !important",
             }}
           >
             <Box
+              ref={logoRef}
               component="a"
               href="/"
               onClick={(e) => handleNavClick(e, "/")}
@@ -187,44 +295,52 @@ const Header = () => {
               />
             </Box>
 
+            {/* Links centred in the space between the logo and the right group */}
             <Box
               sx={{
-                display: { xs: "none", sm: "none", md: "none", lg: "flex" },
-                gap: { md: "32px", lg: "40px" },
-                alignItems: "center",
+                display: { xs: "none", md: "flex" },
+                flex: 1,
+                justifyContent: "center",
+                minWidth: 0,
               }}
             >
-              {navItems.map((item) => (
+            <Box
+              ref={linksRef}
+              sx={{
+                display: "flex",
+                // Figma: 40px apart, 30px once the store buttons are in
+                gap: showNavStores ? "30px" : "40px",
+                alignItems: "center",
+                transition: "gap 0.35s ease",
+              }}
+            >
+              {desktopNavItems.map((item) => (
                 <Link
                   key={item.label}
                   href={item.href}
                   onClick={(e) => handleNavClick(e, item.href)}
                   underline="none"
                   sx={{
-                    color: "#ffffff",
-                    fontSize: "16px",
+                    // Current section's link and hovered link are white
+                    color: activeHref === item.href ? "#F6F8FC" : "#C9CFEE",
+                    fontSize: "18px",
                     fontWeight: 400,
-                    letterSpacing: "0.5px",
-                    transition: "color 0.3s ease",
+                    lineHeight: 1.25,
+                    whiteSpace: "nowrap",
+                    transition: "color 0.1s ease",
                     cursor: "pointer",
                     "&:hover": {
-                      color: "#8799F2",
+                      color: "#F6F8FC",
                     },
                   }}
                 >
                   {item.label}
                 </Link>
               ))}
-            </Box>
 
-            <Box
-              sx={{
-                display: { xs: "none", sm: "none", md: "none", lg: "flex" },
-                alignItems: "center",
-                gap: "20px",
-              }}
-            >
+              {/* Language switch sits in the nav group (Figma) */}
               <Box
+                ref={langRef}
                 onClick={(e) => {
                   preloadLanguageImages(otherLang);
                   setLangAnchor(e.currentTarget);
@@ -234,19 +350,51 @@ const Header = () => {
                   alignItems: "center",
                   gap: "6px",
                   cursor: "pointer",
-                  color: "#ffffff",
+                  color: "#F6F8FC",
                   transition: "color 0.3s ease",
-                  "&:hover": { color: "#8799F2" },
+                  "&:hover": { color: "#F6F8FC" },
                 }}
               >
                 <LanguageIcon sx={{ fontSize: "20px" }} />
-                <Typography sx={{ fontSize: "16px", fontWeight: 500 }}>
+                <Typography sx={{ fontSize: "16px", fontWeight: 400 }}>
                   {currentLang.short}
                 </Typography>
                 <KeyboardArrowDownIcon sx={{ fontSize: "18px" }} />
               </Box>
+            </Box>
+            </Box>
 
-              <GetBetaVersionButton label={t("nav.downloadApp")} scrollTo="#downloadApp" />
+            <Box
+              sx={{
+                display: { xs: "none", md: "flex" },
+                alignItems: "center",
+              }}
+            >
+              {/* Opens to the buttons' width when shown, collapses to 0 when hidden. */}
+              <Box
+                sx={{
+                  overflow: "hidden",
+                  maxWidth: showNavStores ? (compactStores || !isLgUp ? "140px" : "420px") : 0,
+                  transition: showNavStores
+                    ? "max-width 0.35s ease"
+                    : "max-width 0.35s ease 0.1s",
+                }}
+              >
+                <StoreButtons
+                  variant="nav"
+                  compact={compactStores || !isLgUp}
+                  hidden={!showNavStores}
+                  sx={{
+                    flexWrap: "nowrap",
+                    width: "max-content",
+                    opacity: showNavStores ? 1 : 0,
+                    pointerEvents: showNavStores ? "auto" : "none",
+                    transition: showNavStores ? "opacity 0.25s ease 0.15s" : "opacity 0.15s ease",
+                  }}
+                />
+              </Box>
+
+
             </Box>
 
             <Menu
@@ -295,7 +443,7 @@ const Header = () => {
                 toggleMobileMenu();
               }}
               sx={{
-                display: { xs: "block", sm: "block", md: "block", lg: "none" },
+                display: { xs: "block", md: "none" },
                 color: "#ffffff",
               }}
             >
@@ -310,9 +458,10 @@ const Header = () => {
         open={mobileMenuOpen}
         onClose={toggleMobileMenu}
         sx={{
-          display: { xs: "block", sm: "block", md: "block", lg: "none" },
+          display: { xs: "block", md: "none" },
           "& .MuiDrawer-paper": {
-            width: "300px",
+            // Wide enough for the two store buttons side by side
+            width: "min(360px, 92vw)",
             background: "#020617",
             padding: "20px",
           },
@@ -324,7 +473,20 @@ const Header = () => {
             justifyContent: "flex-end",
           }}
         >
-          <IconButton onClick={toggleMobileMenu} sx={{ color: "#ffffff" }}>
+          <IconButton
+            onClick={toggleMobileMenu}
+            aria-label="Close menu"
+            sx={{
+              // Same glass look as the menu's language and store buttons
+              color: "#F6F8FC",
+              width: "44px",
+              height: "44px",
+              background: "rgba(255, 255, 255, 0.10)",
+              border: "1px solid rgba(201, 207, 238, 0.20)",
+              transition: "background-color 0.2s ease",
+              "&:hover": { background: "rgba(255, 255, 255, 0.16)" },
+            }}
+          >
             <CloseIcon />
           </IconButton>
         </Box>
@@ -365,7 +527,8 @@ const Header = () => {
             display: "flex",
             gap: "10px",
             mt: "24px",
-            px: "16px",
+            // Same width rule as the store buttons below, so both rows match
+            "@media (min-width: 390px)": { px: "16px" },
           }}
         >
           {languages.map((lang) => (
@@ -376,19 +539,25 @@ const Header = () => {
                 setMobileMenuOpen(false);
               }}
               sx={{
+                // Same glass pill as the store buttons below (48px, 10% white,
+                // #C9CFEE border); the current language is a step brighter.
                 flex: 1,
-                textAlign: "center",
-                padding: "10px 0",
-                borderRadius: "10px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                height: "48px",
+                borderRadius: "999px",
                 cursor: "pointer",
                 fontSize: "14px",
                 fontWeight: 500,
-                color: lang.code === currentLang.code ? "#ffffff" : "rgba(255,255,255,0.6)",
+                color: lang.code === currentLang.code ? "#F6F8FC" : "rgba(246,248,252,0.6)",
                 background:
                   lang.code === currentLang.code
-                    ? "rgba(135,153,242,0.18)"
-                    : "rgba(255,255,255,0.05)",
-                border: "1px solid rgba(255,255,255,0.08)",
+                    ? "rgba(255,255,255,0.20)"
+                    : "rgba(255,255,255,0.10)",
+                border: "1px solid rgba(201,207,238,0.20)",
+                transition: "background-color 0.2s ease",
+                "&:hover": { background: lang.code === currentLang.code ? "rgba(255,255,255,0.20)" : "rgba(255,255,255,0.16)" },
               }}
             >
               {lang.label}
@@ -396,18 +565,18 @@ const Header = () => {
           ))}
         </Box>
 
-        {/* Close the drawer too; the button's own click still scrolls to #downloadApp */}
+        {/* Google Play + App Store, side by side; opening a
+            store also closes the menu. */}
         <Box
           sx={{
-            mt: "20px",
-            px: "16px",
-            // Full menu width, one line ("App herunterladen" is 1px too wide
-            // with the default 20px side padding at the 228px available).
-            "& .MuiButton-root": { width: "100%", whiteSpace: "nowrap", px: "16px" },
+            mt: "24px", // same space as between the menu links and the language row
+            // Same 16px indent as the language row; phones under 390px need
+            // the full width for both buttons.
+            "@media (min-width: 390px)": { px: "16px" },
           }}
           onClick={() => setMobileMenuOpen(false)}
         >
-          <GetBetaVersionButton label={t("nav.downloadApp")} scrollTo="#downloadApp" />
+          <StoreButtons variant="nav" small />
         </Box>
       </Drawer>
     </>

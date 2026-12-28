@@ -1,11 +1,13 @@
 {
   "nav": {
-    "home": "HOME",
-    "about": "ABOUT BUEZ",
-    "features": "OUR FEATURES",
-    "why": "WHY BUEZ",
-    "pricing": "PRICING",
-    "explore": "EXPLORE",
+    "home": "Home",
+    "about": "About BUEZ",
+    "howItWorks": "How it works",
+    "features": "Our features",
+    "why": "Why BUEZ",
+    "pricing": "Pricing",
+    "explore": "Explore",
+    "faq": "FAQ",
     "downloadApp": "Download App"
   },
   "promo": {

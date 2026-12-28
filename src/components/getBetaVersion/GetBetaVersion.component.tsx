@@ -9,6 +9,7 @@ import { useIsGerman } from "../../shared/useIsGerman";
 import SnowTexture from "../../assets/christmas/snowTexture.png";
 import AppleStoreIcon from "../../assets/applestore.svg";
 import GooglePlayIcon from "../../assets/googleplay.svg";
+import { APP_STORE_URL, PLAY_STORE_URL } from "../../shared/storeLinks";
 
 const StoreButton = ({ eyebrow, label, icon, iconAlt, iconSx, href }) => (
   <Box
@@ -82,7 +83,7 @@ const GetBetaVersion = () => {
       icon: AppleStoreIcon,
       iconAlt: "Apple",
       iconSx: { width: "28px", height: "30px" },
-      href: "https://apps.apple.com/pk/app/buez/id6753902802",
+      href: APP_STORE_URL,
     },
     {
       eyebrow: t("store.getItOn"),
@@ -90,7 +91,7 @@ const GetBetaVersion = () => {
       icon: GooglePlayIcon,
       iconAlt: "Google Play",
       iconSx: { width: "29px", height: "32px" },
-      href: "https://play.google.com/store/apps/details?id=com.adamburg.buez",
+      href: PLAY_STORE_URL,
     },
   ];
   return (
